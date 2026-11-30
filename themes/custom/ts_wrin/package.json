@@ -11,7 +11,7 @@
     "husky": "^9.1.7",
     "mini-css-extract-plugin": "^2.10.2",
     "postcss": "^8.5.33",
-    "postcss-loader": "^8.2.1",
+    "postcss-loader": "^8.2.2",
     "prettier": "^3.10.1",
     "pretty-quick": "^4.2.2",
     "sass": "^1.108.2",
