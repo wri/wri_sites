@@ -30,7 +30,10 @@
     {% if content.left_text %}
       <div class="left-text-wrapper">
         {{ content.left_text|without('field_link', 'block_label') }}
-        <a href="{{ content.left_text.field_link.0['#url'].toString }}"  class="block_label" aria-hidden="true" tabindex="-1" >{{ content.left_text.block_label }}</a>
+        {% set block_label = content.left_text.block_label|render %}
+        {% if block_label|striptags|trim %}
+          <a href="{{ content.left_text.field_link.0['#url'].toString }}"  class="block_label" aria-hidden="true" tabindex="-1" ><h2 class="h2">{{ block_label }}</h2></a>
+        {% endif %}
         {% if content.left_text.field_link|render %}
           <a href="{{ content.left_text.field_link.0['#url'].toString }}" class="button">
             {{ content.left_text.field_link.0['#title'] }}

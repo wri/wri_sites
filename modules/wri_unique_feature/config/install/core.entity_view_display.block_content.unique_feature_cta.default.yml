@@ -39,32 +39,9 @@ third_party_settings:
         label: hidden
         formatter: default
         ft:
-          id: expert
+          id: reset
           settings:
             lb: ''
-            lbw: false
-            lbw-el: ''
-            lbw-cl: ''
-            lbw-at: ''
-            lb-col: false
-            ow: false
-            ow-el: ''
-            ow-cl: ''
-            ow-at: ''
-            ow-def-at: false
-            ow-def-cl: false
-            fis: false
-            fis-el: ''
-            fis-cl: ''
-            fis-at: ''
-            fis-def-at: false
-            fi: true
-            fi-el: h2
-            fi-cl: h2
-            fi-at: ''
-            fi-def-at: false
-            prefix: ''
-            suffix: ''
 id: block_content.unique_feature_cta.default
 targetEntityType: block_content
 bundle: unique_feature_cta

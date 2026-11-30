@@ -1,10 +1,12 @@
 {% if content %}
   <div{{ attributes.addClass(listing_type, 'margin-bottom-xl') }}>
 
-    {% if content.header %}
+    {% set header = content.header|render %}
+    {# striptags ignores theme debug comments, which are never empty. #}
+    {% if header|striptags|trim %}
       <div class="grid">
         <h2 {{ region_attributes.header.addClass('layout__region', 'layout__region--header', 'h3', 'top-border-thick') }}>
-          {{ content.header }}
+          {{ header }}
         </h2>
       </div>
     {% endif %}

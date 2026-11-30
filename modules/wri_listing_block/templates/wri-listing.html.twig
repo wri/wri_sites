@@ -8,11 +8,15 @@
   {{ attach_library('wri_listing_block/desktop-3') }}
   <div{{ attributes.addClass(listing_type, 'grid', 'margin-bottom-lg', 'unfriendly-block') }}>
 
-    {% if content.header %}
+    {% set header = content.header|render %}
+    {# striptags ignores theme debug comments, which are never empty. #}
+    {% if header|striptags|trim or content.subheader %}
       <div {{ region_attributes.header.addClass('layout__region', 'layout__region--header', 'top-border-thick', 'margin-bottom-md') }}>
-        <h2 class="{{ header_type }} margin-zero">
-          {{ content.header }}
-        </h2>
+        {% if header|striptags|trim %}
+          <h2 class="{{ header_type }} margin-zero">
+            {{ header }}
+          </h2>
+        {% endif %}
         {% if content.subheader %}
           <div class="subheader">
             {{ content.subheader }}

@@ -1,17 +1,23 @@
 {#
 /**
  * @file
- * Display Suite Card template.
+ * Impact in Action layout.
  *
  * Available variables:
- * - ds_content_wrapper: wrapper around content
- * - attributes: content region attributes
- * - ds_content: content region
+ * - attributes: wrapper attributes, including the entity classes styles rely on.
+ * - content.title: block label.
+ * - content.impacts: impact list.
  */
 #}
-<div class="grid top-border-thick">
-  {{ content.title }}
-  <div class="impact-list">
-    {{ content.impacts }}
+{% set title = content.title|render %}
+<div{{ attributes }}>
+  <div class="grid top-border-thick">
+    {# striptags ignores theme debug comments, which are never empty. #}
+    {% if title|striptags|trim %}
+      <h2 class="h3">{{ title }}</h2>
+    {% endif %}
+    <div class="impact-list">
+      {{ content.impacts }}
+    </div>
   </div>
 </div>

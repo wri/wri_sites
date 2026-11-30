@@ -22,8 +22,16 @@ class BlockLabel extends DsFieldBase {
   public function build() {
     // This needs to be added at the preprocess block level. This just holds
     // the place.
+    $block = $this->entity();
+    $info = $block->info->value;
+    // Hide placeholder labels backfilled by wri_block_update_10505; keep the
+    // empty markup so wri_block_preprocess_block() can still swap in a label.
+    $placeholder = \Drupal::config('block_content.type.' . $block->bundle())->getOriginal('label', FALSE) . ' ' . $block->id();
+    if ($info === $placeholder) {
+      $info = '';
+    }
     return [
-      '#markup' => $this->entity()->info->value,
+      '#markup' => $info,
     ];
   }
 

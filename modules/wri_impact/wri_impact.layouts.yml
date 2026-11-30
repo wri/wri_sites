@@ -1,5 +1,6 @@
 layout_impact_in_action:
   label: 'Impact in Action'
+  class: '\Drupal\ds\Plugin\DsLayout'
   path: layouts
   template: layout--impacts
   category: 'WRI Custom'

@@ -6,7 +6,11 @@
   {% endif %}
   <div class="cta-text-wrapper grid padding-top padding-bottom">
     <div class="cta-text-inner">
-      <h2 class="h2 white margin-bottom-lg">{{ content.content.block_label }}</h2>
+      {% set block_label = content.content.block_label|render %}
+      {# striptags ignores theme debug comments, which are never empty. #}
+      {% if block_label|striptags|trim %}
+        <h2 class="h2 white margin-bottom-lg">{{ block_label }}</h2>
+      {% endif %}
       {{ content.content|without("block_label", "field_image") }}
     </div>
   </div>

@@ -16,3 +16,15 @@ function wri_impact_update_10301() {
     'translatable',
   ], 'wri_impact');
 }
+
+/**
+ * Moves the Impact in Action title heading into the layout template.
+ */
+function wri_impact_update_10302() {
+  \Drupal::service('distro_helper.updates')->updateConfig('core.entity_view_display.block_content.impact_in_action.default', [
+    'dependencies',
+    'third_party_settings#ds',
+    'third_party_settings#field_group',
+    'content#field_impacts#region',
+  ], 'wri_impact');
+}
