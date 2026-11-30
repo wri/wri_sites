@@ -54,7 +54,7 @@ module.exports = (env, argv) => {
         ? path.resolve(__dirname, "dist_dev")
         : path.resolve(__dirname, "dist"),
       filename: "[name].min.js",
-      publicPath: "/libraries/ts_wrin/"
+      publicPath: "auto"
     },
     plugins: [
       new MiniCssExtractPlugin(),
