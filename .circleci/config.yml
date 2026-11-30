@@ -52,7 +52,7 @@ jobs:
             # resolution, so install it globally.
             composer global config --no-plugins allow-plugins.mglaman/composer-drupal-lenient true
             composer global require mglaman/composer-drupal-lenient --no-interaction
-            COMPOSER_MEMORY_LIMIT=-1 composer create-project --stability=dev --no-install wri/wri-starter-kit:^11.0 circletest
+            COMPOSER_MEMORY_LIMIT=-1 composer create-project --stability=dev --no-install wri/wri-starter-kit:dev-main circletest
             cd circletest
             case "$CIRCLE_BRANCH" in
               # Packagist never indexes dependabot branches, so install main from source and check out the branch.
