@@ -30,6 +30,7 @@ jobs:
           IS_CIRCLE: TRUE
           PHP_MEMORY_LIMIT: 256M
           PHP_CLI_MEMORY_LIMIT: 512M
+          COMPOSER_CACHE_DIR: /tmp/composer-cache
       - image: wodby/mariadb
         environment:
           MYSQL_RANDOM_ROOT_PASSWORD: 1
@@ -39,6 +40,10 @@ jobs:
     working_directory: /var/www/html/drupal-project
     steps:
       - checkout
+      - restore_cache:
+          keys:
+            - composer-v1-{{ checksum "composer.json" }}-
+            - composer-v1-
       - run:
           name: Test site install works.
           command: |
@@ -54,17 +59,20 @@ jobs:
             composer global require mglaman/composer-drupal-lenient --no-interaction
             COMPOSER_MEMORY_LIMIT=-1 composer create-project --stability=dev --no-install wri/wri-starter-kit:dev-main circletest
             cd circletest
+            # Only the profile needs a git checkout; first match wins, so the wildcard goes last.
+            composer config preferred-install.wri/wri_sites source
+            composer config preferred-install.'*' dist
             case "$CIRCLE_BRANCH" in
               # Packagist never indexes dependabot branches, so install main from source and check out the branch.
               dependabot/*)
-                composer require wri/wri_sites:dev-main --no-interaction --prefer-source -W
+                composer require wri/wri_sites:dev-main --no-interaction -W
                 git -C web/profiles/contrib/wri_sites fetch https://github.com/wri/wri_sites.git "$CIRCLE_BRANCH"
                 git -C web/profiles/contrib/wri_sites checkout FETCH_HEAD
                 ;;
               *)
                 # Packagist can take a minute to pick up a newly pushed branch.
                 for i in $(seq 1 20); do
-                  composer require wri/wri_sites:dev-${CIRCLE_BRANCH} --no-interaction --prefer-source -W && break
+                  composer require wri/wri_sites:dev-${CIRCLE_BRANCH} --no-interaction -W && break
                   if [ "$i" -eq 20 ]; then echo "dev-${CIRCLE_BRANCH} never appeared on Packagist"; exit 1; fi
                   echo "Waiting for dev-${CIRCLE_BRANCH} on Packagist (attempt $i)..."
                   sleep 15
@@ -78,6 +86,11 @@ jobs:
             drush si wri_sites -y --verbose --db-url=mysql://drupal:drupal@127.0.0.1:3306/circletest
             drush en wri_package -y
             drush en wri_package2 -y
+      - save_cache:
+          key: composer-v1-{{ checksum "composer.json" }}-{{ epoch }}
+          paths:
+            - /tmp/composer-cache
+          when: always
 workflows:
   version: 2
   build-and-test:
