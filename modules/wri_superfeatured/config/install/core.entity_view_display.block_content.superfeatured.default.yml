@@ -18,8 +18,7 @@ third_party_settings:
       library: null
       disable_css: false
       entity_classes: all_classes
-      settings:
-        component_context: {  }
+      settings: {  }
     regions:
       phrase:
         - field_intro

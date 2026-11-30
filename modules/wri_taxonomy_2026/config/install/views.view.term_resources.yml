@@ -512,7 +512,6 @@ display:
           empty: true
           view_to_insert: 'all_topics:topic_list_block_anchored'
           inherit_arguments: false
-          tokenize: false
         tags_within_a_topic:
           id: tags_within_a_topic
           table: views
@@ -524,12 +523,8 @@ display:
           empty: true
           view_to_insert: 'tags_within_a_topic:fake_facets'
           inherit_arguments: false
-          tokenize: false
       footer: {  }
-      display_extenders:
-        metatag_display_extender:
-          metatags: {  }
-          tokenize: false
+      display_extenders: {  }
     cache_metadata:
       max-age: -1
       contexts:
@@ -1238,7 +1233,6 @@ display:
         filters: false
         filter_groups: true
         header: false
-        display_extenders: true
       display_description: ''
       header: {  }
       display_extenders: {  }
@@ -1847,7 +1841,6 @@ display:
         filters: false
         filter_groups: true
         header: false
-        display_extenders: true
       display_description: ''
       header: {  }
       display_extenders: {  }
@@ -2456,7 +2449,6 @@ display:
         filters: false
         filter_groups: true
         header: false
-        display_extenders: true
       display_description: ''
       header: {  }
       display_extenders: {  }
@@ -3327,7 +3319,6 @@ display:
         filters: false
         filter_groups: true
         header: false
-        display_extenders: true
       header:
         extra_result:
           id: extra_result
@@ -3361,7 +3352,6 @@ display:
           empty: true
           view_to_insert: 'child_topics:child_topic_names'
           inherit_arguments: false
-          tokenize: false
       display_extenders: {  }
       allow:
         items_per_page: false
@@ -4134,7 +4124,6 @@ display:
         filters: false
         filter_groups: true
         header: false
-        display_extenders: true
       header:
         extra_result:
           id: extra_result
@@ -4168,7 +4157,6 @@ display:
           empty: true
           view_to_insert: 'tags_within_a_topic:sibling_tags'
           inherit_arguments: false
-          tokenize: false
       display_extenders: {  }
       allow:
         items_per_page: false
@@ -4941,7 +4929,6 @@ display:
         filters: false
         filter_groups: true
         header: false
-        display_extenders: true
       header:
         extra_result:
           id: extra_result
@@ -4975,7 +4962,6 @@ display:
           empty: true
           view_to_insert: 'all_topics:topic_list_block_anchored'
           inherit_arguments: false
-          tokenize: false
         child_topic_names:
           id: child_topic_names
           table: views
@@ -4987,7 +4973,6 @@ display:
           empty: true
           view_to_insert: 'child_topics:child_topic_names'
           inherit_arguments: false
-          tokenize: false
       display_extenders: {  }
       allow:
         items_per_page: false

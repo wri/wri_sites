@@ -57,7 +57,6 @@ display:
           empty: true
           view_to_insert: 'tags_within_a_topic:term_cards'
           inherit_arguments: true
-          tokenize: false
       sorts:
         weight:
           id: weight
@@ -329,7 +328,6 @@ display:
           empty: true
           view_to_insert: 'tags_within_a_topic:fake_facets'
           inherit_arguments: true
-          tokenize: false
       arguments:
         parent_target_id:
           id: parent_target_id
@@ -395,10 +393,7 @@ display:
             value: 'Explore more within {{ arguments.parent_target_id }}'
             format: full_html
           tokenize: true
-      display_extenders:
-        metatag_display_extender:
-          metatags: {  }
-          tokenize: false
+      display_extenders: {  }
     cache_metadata:
       max-age: -1
       contexts:

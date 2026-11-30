@@ -10,3 +10,14 @@ block.settings.wri_toc_horizontal_bar_menu:
       type: string
       label: Menu
       description: 'The dash-case name of the menu: i.e., page-hierarchies'
+
+field.formatter.settings.single_file_component_field_formatter:toc_formatter:
+  type: mapping
+  label: 'Table of contents formatter settings'
+  mapping:
+    color_class:
+      type: string
+      label: 'Color class'
+    menu:
+      type: string
+      label: 'Menu'

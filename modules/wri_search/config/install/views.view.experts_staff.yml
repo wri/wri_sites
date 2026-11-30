@@ -453,11 +453,7 @@ display:
             format: unrestricted_text
           tokenize: false
       footer: {  }
-      display_extenders:
-        metatag_display_extender:
-          metatags:
-            robots: noindex
-          tokenize: false
+      display_extenders: {  }
     cache_metadata:
       max-age: -1
       contexts:
@@ -479,11 +475,7 @@ display:
       defaults:
         cache: true
       display_description: ''
-      display_extenders:
-        metatag_display_extender:
-          metatags:
-            robots: noindex
-          tokenize: false
+      display_extenders: {  }
       path: about/experts-staff
       menu:
         type: normal

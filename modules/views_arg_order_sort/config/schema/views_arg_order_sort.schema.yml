@@ -1,0 +1,16 @@
+views.sort.views_arg_order_sort_default:
+  type: views_sort
+  label: 'Argument order sort'
+  mapping:
+    inherit_type:
+      type: boolean
+      label: 'Inherit type'
+    null_below:
+      type: boolean
+      label: 'Nulls below'
+    argument_number:
+      type: integer
+      label: 'Argument number'
+    field_type:
+      type: string
+      label: 'Field type'

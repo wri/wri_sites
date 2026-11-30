@@ -34,3 +34,28 @@ wri_taxonomy.settings:
         Regex:
           pattern: '/^[a-zA-Z0-9][a-zA-Z0-9-]*$/'
           message: "The %value anchor must contain only letters, numbers, and dashes, and cannot start with a dash or the '#' character."
+
+views.area.wri_taxonomy_parent_topic_link:
+  type: views_area
+  label: 'Parent topic link'
+  mapping:
+    field_name:
+      type: string
+      label: 'Parent field name'
+    fallback_url:
+      type: string
+      label: 'Fallback URL'
+    fallback_label:
+      type: label
+      label: 'Fallback label'
+    link_class:
+      type: string
+      label: 'Link class'
+
+views.argument_default.wri_taxonomy_term_field_target_id:
+  type: mapping
+  label: 'Term field target ID'
+  mapping:
+    field_name:
+      type: string
+      label: 'Field name'

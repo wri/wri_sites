@@ -60,7 +60,6 @@ third_party_settings:
         layout_settings:
           label: 'Main page content'
           context_mapping: {  }
-          component_context: {  }
         components:
           5f4ab45b-2d34-4893-9a61-c3d29573d93e:
             uuid: 5f4ab45b-2d34-4893-9a61-c3d29573d93e
@@ -124,7 +123,6 @@ third_party_settings:
         layout_settings:
           label: 'Continued Blocks'
           context_mapping: {  }
-          component_context: {  }
         components:
           f2bb374a-3ea9-4168-b5b9-e596636700fd:
             uuid: f2bb374a-3ea9-4168-b5b9-e596636700fd

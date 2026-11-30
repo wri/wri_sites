@@ -441,10 +441,7 @@ display:
             value: 'Explore within {{ arguments.field_primary_topic_target_id }}:'
             format: basic_html
           tokenize: true
-      display_extenders:
-        metatag_display_extender:
-          metatags: {  }
-          tokenize: false
+      display_extenders: {  }
     cache_metadata:
       max-age: -1
       contexts:
@@ -534,10 +531,7 @@ display:
           fallback_url: /resources/
           fallback_label: 'All Topics'
           link_class: bef-link
-      display_extenders:
-        metatag_display_extender:
-          metatags: {  }
-          tokenize: false
+      display_extenders: {  }
     cache_metadata:
       max-age: -1
       contexts:
@@ -580,10 +574,7 @@ display:
     position: 1
     display_options:
       display_description: ''
-      display_extenders:
-        metatag_display_extender:
-          metatags: {  }
-          tokenize: false
+      display_extenders: {  }
     cache_metadata:
       max-age: -1
       contexts:

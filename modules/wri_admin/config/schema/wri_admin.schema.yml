@@ -1,0 +1,3 @@
+field.formatter.settings.viewfield_token:
+  type: field.formatter.settings.viewfield_default
+  label: 'Viewfield token formatter settings'

@@ -128,7 +128,6 @@ display:
           default_argument_type: fixed
           default_argument_options:
             argument: ''
-          default_argument_skip_url: false
           summary_options:
             base_path: ''
             count: true
@@ -149,8 +148,6 @@ display:
           path_case: none
           transform_dash: false
           break_phrase: true
-          add_table: false
-          require_value: false
       filters:
         status:
           id: status
@@ -213,10 +210,7 @@ display:
           required: true
       header: {  }
       footer: {  }
-      display_extenders:
-        metatag_display_extender:
-          metatags: {  }
-          tokenize: false
+      display_extenders: {  }
     cache_metadata:
       max-age: -1
       contexts:
@@ -281,7 +275,6 @@ display:
           default_argument_type: fixed
           default_argument_options:
             argument: ''
-          default_argument_skip_url: false
           summary_options:
             base_path: ''
             count: true
@@ -321,10 +314,7 @@ display:
         arguments: false
       relationships: {  }
       display_description: ''
-      display_extenders:
-        metatag_display_extender:
-          metatags: {  }
-          tokenize: false
+      display_extenders: {  }
     cache_metadata:
       max-age: -1
       contexts:

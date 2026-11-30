@@ -20,7 +20,6 @@ default_value:
     display_id: hero_custom
     arguments: '[term:field_featured_in_the_hero:target_id]/[term:tid]'
     items_to_display: ''
-    token_help: ''
 default_value_callback: ''
 settings:
   force_default: true

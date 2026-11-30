@@ -48,8 +48,6 @@ third_party_settings:
         formatter: closed
         description: ''
         required_fields: true
-        open: false
-        weight: 0
     group_features:
       children:
         - field_featured_project

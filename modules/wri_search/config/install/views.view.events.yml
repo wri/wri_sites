@@ -452,11 +452,7 @@ display:
         cache: true
       display_description: ''
       display_comment: 'This view is altered by the wri_event_views_query_alter function, which sets the order do "DESC" if the "View Past Events" option is chosen.'
-      display_extenders:
-        metatag_display_extender:
-          metatags:
-            robots: noindex
-          tokenize: false
+      display_extenders: {  }
       path: events
     cache_metadata:
       max-age: 0

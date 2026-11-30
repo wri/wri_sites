@@ -330,7 +330,6 @@ display:
         sort_fields: '0'
         disable_filters: '0'
         configure_sorts: '0'
-        arguments: '0'
     cache_metadata:
       max-age: -1
       contexts:
@@ -399,7 +398,6 @@ display:
           default_argument_type: fixed
           default_argument_options:
             argument: ''
-          default_argument_skip_url: false
           summary_options:
             base_path: ''
             count: true
@@ -434,7 +432,6 @@ display:
           default_argument_type: fixed
           default_argument_options:
             argument: ''
-          default_argument_skip_url: false
           summary_options:
             base_path: ''
             count: true
@@ -471,7 +468,6 @@ display:
           default_argument_type: fixed
           default_argument_options:
             argument: ''
-          default_argument_skip_url: false
           summary_options:
             base_path: ''
             count: true

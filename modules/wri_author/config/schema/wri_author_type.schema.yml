@@ -10,3 +10,11 @@ wri_author.wri_author_type.*:
       label: 'Label'
     uuid:
       type: string
+
+field.formatter.settings.list_of_authors:
+  type: field.formatter.settings.entity_reference_entity_view
+  label: 'List of authors formatter settings'
+
+field.formatter.settings.entity_reference_label_unpublished:
+  type: field.formatter.settings.entity_reference_label
+  label: 'Entity reference label (unpublished) formatter settings'

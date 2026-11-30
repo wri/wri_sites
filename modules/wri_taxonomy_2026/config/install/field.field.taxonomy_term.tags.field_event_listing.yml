@@ -20,7 +20,6 @@ default_value:
     display_id: upcoming_featured
     arguments: '[term:field_featured_events:array:target_id:join:+]/[term:tid]'
     items_to_display: ''
-    token_help: ''
 default_value_callback: ''
 settings:
   force_default: true

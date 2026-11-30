@@ -16,7 +16,6 @@ required: true
 translatable: true
 default_value:
   -
-    token_help: ''
     display_id: block_1
     arguments: '[block_content:field_custom_tweet:target_id]'
     items_to_display: ''

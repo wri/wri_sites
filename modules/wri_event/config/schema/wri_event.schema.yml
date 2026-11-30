@@ -1,3 +1,37 @@
 field.formatter.settings.wri_event_smartdate_timezone_name:
   type: field.formatter.settings.smartdate_default
   label: 'Smart Date full time zone name formatter settings'
+
+field.formatter.settings.wri_event_wri_event_add_to_cal:
+  type: mapping
+  label: 'WRI add to calendar formatter settings'
+  mapping:
+    separator:
+      type: string
+      label: 'Separator'
+    event_title:
+      type: string
+      label: 'Event title'
+    location:
+      type: string
+      label: 'Location'
+    description:
+      type: string
+      label: 'Description'
+    past_events:
+      type: boolean
+      label: 'Show on past events'
+    date_format:
+      type: string
+      label: 'Date format'
+    timezone_override:
+      type: string
+      label: 'Timezone override'
+
+node.type.*.third_party.wri_event:
+  type: mapping
+  label: 'WRI event settings'
+  mapping:
+    enable_backlink:
+      type: boolean
+      label: 'Enable back-link'

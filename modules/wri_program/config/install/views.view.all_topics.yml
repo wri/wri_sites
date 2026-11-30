@@ -529,10 +529,7 @@ display:
           fallback_url: /resources/
           fallback_label: 'All Topics'
           link_class: bef-link
-      display_extenders:
-        metatag_display_extender:
-          metatags: {  }
-          tokenize: false
+      display_extenders: {  }
     cache_metadata:
       max-age: -1
       contexts:

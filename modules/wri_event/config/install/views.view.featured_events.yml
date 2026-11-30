@@ -992,10 +992,7 @@ display:
         sorts: false
         filters: false
       display_description: 'Upcoming events marked Featured for the given topic. Falls back to Upcoming (any), then Past Featured.'
-      display_extenders:
-        metatag_display_extender:
-          metatags: {  }
-          tokenize: false
+      display_extenders: {  }
       block_description: 'Featured Events (Upcoming Featured)'
       block_hide_empty: true
     cache_metadata:
@@ -1058,10 +1055,7 @@ display:
         pager: false
         arguments: false
       display_description: 'Events passed in argument 1, in argument order; the other displays exclude these.'
-      display_extenders:
-        metatag_display_extender:
-          metatags: {  }
-          tokenize: false
+      display_extenders: {  }
       displays:
         upcoming_featured: upcoming_featured
       attachment_position: before

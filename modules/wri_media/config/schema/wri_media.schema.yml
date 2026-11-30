@@ -1,7 +1,19 @@
-field.formatter.settings.wri_media_wri_media_with_caption:
-  type: mapping
-  label: wri_media_with_caption formatter settings
+field.formatter.settings.wri_media_with_caption:
+  type: field.formatter.settings.entity_reference_entity_view
+  label: 'WRI media with caption formatter settings'
   mapping:
     caption_field:
       type: string
-      label: "Caption field"
+      label: 'Caption field'
+
+field.formatter.third_party.wri_media:
+  type: mapping
+  label: 'WRI media formatter settings'
+  mapping:
+    min_width:
+      type: string
+      label: 'Minimum width'
+
+media.source.embed_code:
+  type: media.source.field_aware
+  label: 'Embed code media source configuration'

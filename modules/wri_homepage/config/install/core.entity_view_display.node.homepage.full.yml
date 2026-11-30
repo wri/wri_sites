@@ -54,8 +54,6 @@ third_party_settings:
               label_display: visible
               provider: wri_topics
               context_mapping: {  }
-              component_context:
-                topic_intro_text: 'Donec sed odio dui. Curabitur blandit tempus porttitor. Maecenas faucibus mollis interdum.'
             weight: 1
             additional: {  }
           97d76a4e-4748-4006-a6f2-f24d6adc1338:

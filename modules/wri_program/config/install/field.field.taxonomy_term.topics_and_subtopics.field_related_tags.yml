@@ -19,7 +19,6 @@ default_value:
     display_id: term_names
     arguments: '[term:tid]'
     items_to_display: ''
-    token_help: ''
 default_value_callback: ''
 settings:
   force_default: true

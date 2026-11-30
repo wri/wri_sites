@@ -32,42 +32,6 @@ third_party_settings:
         layout_settings:
           label: ''
           context_mapping: {  }
-          custom_id: ''
-          custom_classes: ''
-          custom_class_choose: {  }
-          custom_styles: ''
-          custom_data_attributes: ''
-          regions:
-            content:
-              region_id: ''
-              region_class_choose: {  }
-              region_classes: ''
-              region_styles: ''
-              region_data: ''
-            hero_image:
-              region_id: ''
-              region_class_choose: {  }
-              region_classes: ''
-              region_styles: ''
-              region_data: ''
-            hero_text:
-              region_id: ''
-              region_class_choose: {  }
-              region_classes: ''
-              region_styles: ''
-              region_data: ''
-            menu:
-              region_id: ''
-              region_class_choose: {  }
-              region_classes: ''
-              region_styles: ''
-              region_data: ''
-            intro:
-              region_id: ''
-              region_class_choose: {  }
-              region_classes: ''
-              region_styles: ''
-              region_data: ''
         components:
           -
             uuid: e8f0c5a9-e144-42dd-93f4-87befee8648e
@@ -127,7 +91,6 @@ third_party_settings:
               provider: wri_taxonomy
               context_mapping: {  }
               link_title: 'View all resources'
-              link_url: '#resources'
             weight: 2
             additional: {  }
           -
@@ -143,8 +106,6 @@ third_party_settings:
               block_id: 1931
               block_revision_id: 100
               block_serialized: null
-              type: webform_with_background_color
-              uuid: c2faf277-9cee-48bd-9f70-09ee7613806a
             weight: 3
             additional: {  }
           -
@@ -181,8 +142,6 @@ third_party_settings:
               block_id: 1935
               block_revision_id: 101
               block_serialized: null
-              type: small_cta
-              uuid: 8d9546bf-84e4-4412-9b8c-0804d6845252
             weight: 9
             additional: {  }
           -

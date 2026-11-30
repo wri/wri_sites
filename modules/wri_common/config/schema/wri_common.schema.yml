@@ -1,0 +1,7 @@
+field.formatter.settings.tokenized_link_field_formatter:
+  type: field.formatter.settings.link
+  label: 'Tokenized link formatter settings'
+
+field.widget.settings.tokenized_link_field_widget:
+  type: field.widget.settings.link_default
+  label: 'Tokenized link widget settings'

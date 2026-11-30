@@ -28,7 +28,7 @@ display:
           perm: 'access content'
       cache:
         type: tag
-        options: { }
+        options: {  }
       query:
         type: views_query
         options:
@@ -253,7 +253,6 @@ display:
           default_argument_type: fixed
           default_argument_options:
             argument: ''
-          default_argument_skip_url: false
           summary_options:
             base_path: ''
             count: true
@@ -290,7 +289,6 @@ display:
           default_argument_type: fixed
           default_argument_options:
             argument: ''
-          default_argument_skip_url: false
           summary_options:
             base_path: ''
             count: true
@@ -327,7 +325,6 @@ display:
           default_argument_type: fixed
           default_argument_options:
             argument: ''
-          default_argument_skip_url: false
           summary_options:
             base_path: ''
             count: true
@@ -361,7 +358,6 @@ display:
           default_argument_type: fixed
           default_argument_options:
             argument: article+data+project_detail+publication+custom_page
-          default_argument_skip_url: false
           summary_options:
             base_path: ''
             count: true
@@ -415,7 +411,6 @@ display:
         pager: '0'
         hide_fields: '0'
         sort_fields: '0'
-        arguments: '0'
         disable_filters: '0'
         configure_sorts: '0'
       display_description: ''

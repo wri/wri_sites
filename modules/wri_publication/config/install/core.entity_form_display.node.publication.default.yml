@@ -82,7 +82,6 @@ third_party_settings:
         open: false
         description: ''
         required_fields: true
-        weight: 0
     group_more:
       children:
         - group_category

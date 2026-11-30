@@ -1,0 +1,7 @@
+block.settings.parent_menu_block:*:
+  type: block.settings.menu_block:*
+  label: 'Parent menu block settings'
+  mapping:
+    add_class:
+      type: string
+      label: 'Additional class'

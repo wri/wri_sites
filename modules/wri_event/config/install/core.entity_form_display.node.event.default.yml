@@ -129,7 +129,6 @@ third_party_settings:
         description: ''
         required_fields: true
         weight: 0
-        formatter: closed
     group_zoom:
       children:
         - field_zoom_webinar_id

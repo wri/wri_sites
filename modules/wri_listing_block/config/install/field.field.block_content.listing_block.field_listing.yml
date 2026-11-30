@@ -17,7 +17,6 @@ required: true
 translatable: false
 default_value:
   -
-    token_help: ''
     display_id: teasers
     arguments: '[content_snippets:the_content_listing_view_arguments]'
     items_to_display: '6'

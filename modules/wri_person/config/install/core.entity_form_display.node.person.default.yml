@@ -110,7 +110,7 @@ third_party_settings:
         description: ''
         required_fields: true
     group_publishing:
-      children:
+      children: {  }
       label: Publishing
       region: content
       parent_name: ''
@@ -123,7 +123,6 @@ third_party_settings:
         description: ''
         required_fields: true
         weight: 0
-        formatter: closed
     group_aliases:
       children:
         - field_alt_first_names
@@ -140,8 +139,6 @@ third_party_settings:
         formatter: closed
         description: ''
         required_fields: true
-        direction: vertical
-        width_breakpoint: 640
 id: node.person.default
 targetEntityType: node
 bundle: person

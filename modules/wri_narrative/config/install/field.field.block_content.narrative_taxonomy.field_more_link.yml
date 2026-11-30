@@ -17,7 +17,6 @@ translatable: true
 default_value:
   -
     attributes: {  }
-    use_default: 1
     uri: 'internal:/resources?all_topics=[block_content:field_tag:entity:root:tid]&within_this_topic=[block_content:field_tag:entity:non_orphan]&type_of_resource=30003&tags=[block_content:field_filter_by_tag:target_id]&region=[block_content:field_filter_by_region:entity:root:tid]&country=[block_content:field_filter_by_region:entity:non_orphan]'
     title: 'View all Initiatives'
     options: {  }

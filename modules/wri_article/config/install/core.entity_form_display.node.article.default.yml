@@ -60,7 +60,6 @@ third_party_settings:
         description: ''
         required_fields: true
         weight: 0
-        formatter: closed
     group_category:
       children:
         - field_primary_topic
@@ -145,7 +144,6 @@ third_party_settings:
         open: false
         description: ''
         required_fields: true
-        formatter: closed
 id: node.article.default
 targetEntityType: node
 bundle: article

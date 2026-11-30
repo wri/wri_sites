@@ -1,0 +1,17 @@
+ts_wrin.settings:
+  type: theme_settings
+  label: 'TS WRIN settings'
+  mapping:
+    white_logo:
+      type: mapping
+      label: 'White logo'
+      mapping:
+        use_default:
+          type: boolean
+          label: 'Use default'
+        path:
+          type: string
+          label: 'Path'
+    logo_link:
+      type: uri
+      label: 'Logo link'

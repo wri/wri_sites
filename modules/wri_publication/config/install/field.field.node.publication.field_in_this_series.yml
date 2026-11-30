@@ -21,7 +21,6 @@ default_value:
     display_id: block_1
     arguments: ''
     items_to_display: ''
-    token_help: ''
 default_value_callback: ''
 settings:
   force_default: true

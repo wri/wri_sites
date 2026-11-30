@@ -651,10 +651,7 @@ display:
         filter_groups: false
       css_class: 'card-listing content-listing'
       display_description: 'Featured projects and initiatives for the given term, pulling Project nodes tagged Featured (instead of Superfeatured).'
-      display_extenders:
-        metatag_display_extender:
-          metatags: {  }
-          tokenize: false
+      display_extenders: {  }
     cache_metadata:
       max-age: -1
       contexts:
@@ -734,10 +731,7 @@ display:
         arguments: false
       relationships: {  }
       display_description: 'Projects passed in argument 1, in argument order; featured_projects excludes these.'
-      display_extenders:
-        metatag_display_extender:
-          metatags: {  }
-          tokenize: false
+      display_extenders: {  }
       displays:
         featured_projects: featured_projects
       attachment_position: before
@@ -1038,10 +1032,7 @@ display:
         filter_groups: false
       css_class: 'card-listing content-listing desktop-3'
       display_description: 'Featured resources for the given term, pulling nodes tagged Featured (instead of Superfeatured).'
-      display_extenders:
-        metatag_display_extender:
-          metatags: {  }
-          tokenize: false
+      display_extenders: {  }
     cache_metadata:
       max-age: -1
       contexts:
@@ -1121,10 +1112,7 @@ display:
         arguments: false
       relationships: {  }
       display_description: 'Resources passed in argument 1, in argument order; featured_resources excludes these.'
-      display_extenders:
-        metatag_display_extender:
-          metatags: {  }
-          tokenize: false
+      display_extenders: {  }
       displays:
         featured_resources: featured_resources
       attachment_position: before
@@ -1258,10 +1246,7 @@ display:
         arguments: false
       relationships: {  }
       display_description: ''
-      display_extenders:
-        metatag_display_extender:
-          metatags: {  }
-          tokenize: false
+      display_extenders: {  }
     cache_metadata:
       max-age: -1
       contexts:
@@ -1417,10 +1402,7 @@ display:
         sorts: false
         arguments: false
       display_description: ''
-      display_extenders:
-        metatag_display_extender:
-          metatags: {  }
-          tokenize: false
+      display_extenders: {  }
     cache_metadata:
       max-age: -1
       contexts:

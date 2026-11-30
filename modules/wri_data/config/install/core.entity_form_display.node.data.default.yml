@@ -53,8 +53,6 @@ third_party_settings:
         formatter: closed
         description: ''
         required_fields: true
-        open: false
-        weight: 0
     group_experts:
       children:
         - field_primary_contacts
@@ -85,8 +83,6 @@ third_party_settings:
         formatter: closed
         description: ''
         required_fields: true
-        open: false
-        weight: 0
     group_more:
       children:
         - group_category

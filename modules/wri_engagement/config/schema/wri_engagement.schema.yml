@@ -5,3 +5,15 @@ wri_engagement.settings:
     download_interrupter:
       type: text
       label: 'File interrupter CTA'
+
+field.formatter.settings.modal_engage_field_formatter:
+  type: field.formatter.settings.entity_reference_entity_view
+  label: 'Modal engage formatter settings'
+
+webform.handler.add_cookie:
+  type: mapping
+  label: 'Add cookie'
+  mapping:
+    cookie_name:
+      type: string
+      label: 'Cookie name'

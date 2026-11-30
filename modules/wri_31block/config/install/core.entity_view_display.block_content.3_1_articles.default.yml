@@ -19,8 +19,7 @@ third_party_settings:
   ds:
     layout:
       id: 'single_file_component_layout:wri_3_1_listing'
-      settings:
-        component_context: {  }
+      settings: {  }
       library: null
       disable_css: false
       entity_classes: all_classes

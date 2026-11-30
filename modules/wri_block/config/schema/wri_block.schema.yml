@@ -5,3 +5,66 @@ field.value.wri_block_entity_reference_with_view_fallback:
     value:
       type: label
       label: Value
+
+field.widget.settings.inline_block_field_widget:
+  type: mapping
+  label: 'Inline block widget settings'
+  mapping:
+    form_mode:
+      type: string
+      label: 'Form mode'
+    revision:
+      type: boolean
+      label: 'Create new revision'
+    override_labels:
+      type: boolean
+      label: 'Override labels'
+    label_singular:
+      type: label
+      label: 'Singular label'
+    label_plural:
+      type: label
+      label: 'Plural label'
+    collapsible:
+      type: boolean
+      label: 'Collapsible'
+    collapsed:
+      type: boolean
+      label: 'Collapsed by default'
+
+block.settings.address_block:
+  type: block_settings
+  label: 'Address block'
+  mapping:
+    address:
+      type: text_format
+      label: 'Address'
+
+block.settings.how_you_can_help:
+  type: block_settings
+  label: 'How you can help block'
+  mapping:
+    title:
+      type: label
+      label: 'Title'
+    description:
+      type: label
+      label: 'Description'
+
+block.settings.copyright_block:
+  type: block_settings
+  label: 'Copyright block'
+  mapping:
+    copyright_message:
+      type: text
+      label: 'Copyright message'
+
+entity_browser.browser.widget.block_create:
+  type: entity_browser.browser.widget.base
+  label: 'Block create widget configuration'
+  mapping:
+    block_type:
+      type: sequence
+      label: 'Block types'
+      sequence:
+        type: string

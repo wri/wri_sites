@@ -145,7 +145,6 @@ display:
           default_argument_type: fixed
           default_argument_options:
             argument: ''
-          default_argument_skip_url: false
           summary_options:
             base_path: ''
             count: true
@@ -278,10 +277,7 @@ display:
           required: false
       header: {  }
       footer: {  }
-      display_extenders:
-        metatag_display_extender:
-          metatags: {  }
-          tokenize: false
+      display_extenders: {  }
     cache_metadata:
       max-age: -1
       contexts:
@@ -300,10 +296,7 @@ display:
     position: 1
     display_options:
       rendering_language: '***LANGUAGE_language_interface***'
-      display_extenders:
-        metatag_display_extender:
-          metatags: {  }
-          tokenize: false
+      display_extenders: {  }
       path: node/%/download
     cache_metadata:
       max-age: -1

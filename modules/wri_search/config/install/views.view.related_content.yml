@@ -238,11 +238,7 @@ display:
     display_options:
       cache:
         type: none
-        options:
-          results_lifespan: 3600
-          results_lifespan_custom: 0
-          output_lifespan: 518400
-          output_lifespan_custom: 0
+        options: {  }
       defaults:
         cache: false
       display_extenders: {  }

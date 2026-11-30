@@ -230,7 +230,6 @@ content:
     third_party_settings:
       wri_media:
         min_width: '1500'
-        insert_caption: ''
       ds:
         ft:
           id: reset

@@ -17,7 +17,6 @@ required: false
 translatable: false
 default_value:
   -
-    token_help: ''
     display_id: block_1
     arguments: '[block_content:field_custom_feature:target_id]/[block_content:field_content_types:array:target_id:join:+]'
     items_to_display: ''
