@@ -57,7 +57,7 @@ jobs:
             # resolution, so install it globally.
             composer global config --no-plugins allow-plugins.mglaman/composer-drupal-lenient true
             composer global require mglaman/composer-drupal-lenient --no-interaction
-            COMPOSER_MEMORY_LIMIT=-1 composer create-project --stability=dev --no-install wri/wri-starter-kit:dev-main circletest
+            COMPOSER_MEMORY_LIMIT=-1 composer create-project --stability=dev --no-install wri/wri-starter-kit:^11.0 circletest
             cd circletest
             # Only the profile needs a git checkout; first match wins, so the wildcard goes last.
             composer config preferred-install.wri/wri_sites source
