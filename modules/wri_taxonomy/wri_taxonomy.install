@@ -356,3 +356,13 @@ function wri_taxonomy_update_10609() {
   }
   return t('The taxonomy_term view is missing or already disabled.');
 }
+
+/**
+ * Ensures you can't try to pin an event to the Resource Library on term pages.
+ */
+function wri_taxonomy_update_10610() {
+  \Drupal::service('distro_helper.updates')->updateConfig('views.view.tagged_with', [
+    'label',
+    'display#default#display_options#filters#type',
+  ], 'wri_taxonomy', 'install');
+}
