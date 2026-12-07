@@ -1,0 +1,4 @@
+access jsonapi resources:
+  title: 'Access JSON:API resources'
+  description: 'Read content through /jsonapi. Grant only to Entity Share service accounts.'
+  restrict access: true

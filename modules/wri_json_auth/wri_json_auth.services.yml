@@ -1,0 +1,5 @@
+services:
+  wri_json_auth.jsonapi_access_route_subscriber:
+    class: Drupal\wri_json_auth\Routing\JsonApiAccessRouteSubscriber
+    tags:
+      - { name: event_subscriber }
