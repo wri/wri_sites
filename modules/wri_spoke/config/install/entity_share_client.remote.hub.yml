@@ -8,5 +8,5 @@ auth:
   pid: basic_auth
   uuid: d0dc2b1b-8774-4a1b-be30-b22a0777470d
   data:
-    credential_provider: entity_share
-    storage_key: d0dc2b1b-8774-4a1b-be30-b22a0777470d
+    credential_provider: key
+    storage_key: entity_share_user

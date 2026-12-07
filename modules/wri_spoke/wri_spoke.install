@@ -5,6 +5,7 @@
  * Update hooks for the spoke.
  */
 
+use Drupal\entity_share_client\ClientAuthorization\ClientAuthorizationInterface;
 use PantheonSystems\CustomerSecrets\CustomerSecrets;
 
 /**
@@ -47,12 +48,17 @@ function wri_spoke_update_10602() {
   $module_installer = \Drupal::service('module_installer');
   $module_installer->install(['key', 'pantheon_secrets']);
 
+  $updates = \Drupal::service('distro_helper.updates');
+  $updates->installConfig('key.key.entity_share_user', 'wri_spoke');
+
   $key_types = [
     'basic_auth' => 'entity_share_basic_auth',
     'header' => 'entity_share_header',
   ];
+
   $entity_type_manager = \Drupal::entityTypeManager();
   $key_storage = $entity_type_manager->getStorage('key');
+  $credential_store = \Drupal::keyValue(ClientAuthorizationInterface::LOCAL_STORAGE_KEY_VALUE_COLLECTION);
   // One organization-level secret serves every remote on every site.
   $name = 'entity_share_user';
   $data = ['credential_provider' => 'key', 'storage_key' => $name];
@@ -71,23 +77,12 @@ function wri_spoke_update_10602() {
       continue;
     }
 
-    if (!$key_storage->load($name)) {
-      $key_storage->create([
-        'id' => $name,
-        'label' => 'Entity Share: remote user',
-        'key_type' => $key_type,
-        'key_provider' => 'pantheon',
-        'key_provider_settings' => [
-          'secret_name' => $name,
-          'base64_encoded' => FALSE,
-        ],
-        'key_input' => 'none',
-      ])->save();
-    }
-
-    // The database copy stays as a fallback until sites export this config.
+    $old_storage_key = $auth['data']['credential_provider'] === 'entity_share' ? $auth['data']['storage_key'] : NULL;
     $auth['data'] = $data;
     $remote->set('auth', $auth)->save();
+    if ($old_storage_key) {
+      $credential_store->delete($old_storage_key);
+    }
     $messages[] = "{$remote->id()}: now uses Pantheon secret '$name'.";
   }
 
