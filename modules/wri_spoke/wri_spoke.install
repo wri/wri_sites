@@ -88,3 +88,30 @@ function wri_spoke_update_10602() {
 
   return implode(' ', $messages);
 }
+
+/**
+ * Add the local Entity Share secrets file setting to .env.dist.
+ */
+function wri_spoke_update_10603() {
+  if (getenv('PANTHEON_ENVIRONMENT') || getenv('CIRCLECI')) {
+    return 'Skipped: .env.dist is only updated on local machines.';
+  }
+  $file = dirname(DRUPAL_ROOT) . '/.env.dist';
+  if (!is_writable($file)) {
+    return "Skipped: $file is missing or not writable.";
+  }
+  $contents = file_get_contents($file);
+  if (str_contains($contents, 'CUSTOMER_SECRETS_FAKE_FILE=')) {
+    return 'Skipped: .env.dist already sets CUSTOMER_SECRETS_FAKE_FILE.';
+  }
+  $contents = rtrim($contents, "\n") . "\n" . <<<'ENV'
+# Local development key for entity_share pulls. Copy
+# web/profiles/contrib/wri_sites/modules/wri_spoke/secrets.json.example to the
+# path below (relative to web/) and replace "REPLACE_ME" with the username and
+# password of a user on the remote site with the "entity_share_remote" role.
+CUSTOMER_SECRETS_FAKE_FILE=sites/default/files/private/secrets.json
+
+ENV;
+  file_put_contents($file, $contents);
+  return "Added CUSTOMER_SECRETS_FAKE_FILE to $file; commit it.";
+}
