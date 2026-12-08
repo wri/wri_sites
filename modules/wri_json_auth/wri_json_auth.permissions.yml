@@ -2,3 +2,7 @@ access jsonapi resources:
   title: 'Access JSON:API resources'
   description: 'Read content through /jsonapi. Grant only to Entity Share service accounts.'
   restrict access: true
+update jsonapi resources:
+  title: 'Update JSON:API resources'
+  description: 'Create, update and delete content through /jsonapi (POST, PATCH, DELETE). Also requires Access JSON:API resources.'
+  restrict access: true

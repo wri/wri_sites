@@ -1,6 +1,6 @@
 name: 'WRI JSON:API auth'
 type: module
-description: 'Restricts JSON:API routes to accounts with the access jsonapi resources permission.'
+description: 'Restricts JSON:API routes to accounts with the access jsonapi resources permission, and write routes to update jsonapi resources.'
 package: Custom
 core_version_requirement: ^10 || ^11
 dependencies:
