@@ -1,0 +1,22 @@
+<?php
+
+/**
+ * @file
+ * Install hooks for WRI JSON:API auth.
+ */
+
+/**
+ * Implements hook_install().
+ *
+ * Swaps the Entity Share service account from administrator to the new role.
+ */
+function wri_json_auth_install($is_syncing) {
+  $account = user_load_by_name('entityshareuser');
+  if (!$account) {
+    return;
+  }
+  // On config import the role is created after this runs; the ID resolves then.
+  $account->removeRole('administrator');
+  $account->addRole('entity_share_remote');
+  $account->save();
+}

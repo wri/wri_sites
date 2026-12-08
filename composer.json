@@ -216,6 +216,7 @@
         "drupal/metatag_google_scholar": "^1.0",
         "drupal/oembed_lazyload": "^2.0",
         "drupal/pantheon_advanced_page_cache": "^2.3",
+        "drupal/pantheon_secrets": "^1.1",
         "drupal/paragraphs": "^1.12",
         "drupal/pathauto": "^1.9",
         "drupal/purge": "^3.6",

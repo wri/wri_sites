@@ -6,6 +6,8 @@ core_version_requirement: ^10 || ^11
 dependencies:
   - entity_share_client:entity_share_async
   - entity_share_client:entity_share_client
+  - key:key
+  - pantheon_secrets:pantheon_secrets
   - wri_event:wri_event
   - ultimate_cron:ultimate_cron
   - entity_share_cron:entity_share_cron

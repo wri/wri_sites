@@ -1,0 +1,19 @@
+langcode: en
+status: true
+dependencies:
+  module:
+    - content_moderation
+    - entity_share_server
+    - media
+    - system
+    - wri_json_auth
+id: entity_share_remote
+label: 'Entity Share remote'
+weight: 10
+is_admin: false
+permissions:
+  - 'access content'
+  - 'access jsonapi resources'
+  - entity_share_server_access_channels
+  - 'view any unpublished content'
+  - 'view media'

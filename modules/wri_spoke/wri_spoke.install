@@ -5,6 +5,9 @@
  * Update hooks for the spoke.
  */
 
+use Drupal\entity_share_client\ClientAuthorization\ClientAuthorizationInterface;
+use PantheonSystems\CustomerSecrets\CustomerSecrets;
+
 /**
  * Add the registration link processor.
  */
@@ -36,4 +39,78 @@ function wri_spoke_update_10601() {
   \Drupal::service('distro_helper.updates')->updateConfig(
     'entity_share_client.import_config.hub_events',
     ['import_processor_settings#exclude_from_sitemap'], 'wri_spoke');
+}
+
+/**
+ * Move Entity Share remote credentials from the database to Pantheon Secrets.
+ */
+function wri_spoke_update_10602() {
+  $module_installer = \Drupal::service('module_installer');
+  $module_installer->install(['key', 'pantheon_secrets']);
+
+  $updates = \Drupal::service('distro_helper.updates');
+  $updates->installConfig('key.key.entity_share_user', 'wri_spoke');
+
+  $key_types = [
+    'basic_auth' => 'entity_share_basic_auth',
+    'header' => 'entity_share_header',
+  ];
+
+  $entity_type_manager = \Drupal::entityTypeManager();
+  $credential_store = \Drupal::keyValue(ClientAuthorizationInterface::LOCAL_STORAGE_KEY_VALUE_COLLECTION);
+  // One organization-level secret serves every remote on every site.
+  $name = 'entity_share_user';
+  $data = ['credential_provider' => 'key', 'storage_key' => $name];
+  $messages = [];
+
+  // Drupal can only read Pantheon secrets, so someone must set it first.
+  $secret = CustomerSecrets::create()->getClient()->getSecret($name);
+  if (!$secret || $secret->getValue() === '') {
+    return "Secret '$name' not found, remotes still use database credentials.";
+  }
+
+  foreach ($entity_type_manager->getStorage('remote')->loadMultiple() as $remote) {
+    $auth = $remote->get('auth');
+    $key_type = $key_types[$auth['pid'] ?? ''] ?? NULL;
+    if (!$key_type || $auth['data'] == $data) {
+      continue;
+    }
+
+    $old_storage_key = $auth['data']['credential_provider'] === 'entity_share' ? $auth['data']['storage_key'] : NULL;
+    $auth['data'] = $data;
+    $remote->set('auth', $auth)->save();
+    if ($old_storage_key) {
+      $credential_store->delete($old_storage_key);
+    }
+    $messages[] = "{$remote->id()}: now uses Pantheon secret '$name'.";
+  }
+
+  return implode(' ', $messages);
+}
+
+/**
+ * Add the local Entity Share secrets file setting to .env.dist.
+ */
+function wri_spoke_update_10603() {
+  if (getenv('PANTHEON_ENVIRONMENT') || getenv('CIRCLECI')) {
+    return 'Skipped: .env.dist is only updated on local machines.';
+  }
+  $file = dirname(DRUPAL_ROOT) . '/.env.dist';
+  if (!is_writable($file)) {
+    return "Skipped: $file is missing or not writable.";
+  }
+  $contents = file_get_contents($file);
+  if (str_contains($contents, 'CUSTOMER_SECRETS_FAKE_FILE=')) {
+    return 'Skipped: .env.dist already sets CUSTOMER_SECRETS_FAKE_FILE.';
+  }
+  $contents = rtrim($contents, "\n") . "\n" . <<<'ENV'
+# Local development key for entity_share pulls. Copy
+# web/profiles/contrib/wri_sites/modules/wri_spoke/secrets.json.example to the
+# path below (relative to web/) and replace "REPLACE_ME" with the username and
+# password of a user on the remote site with the "entity_share_remote" role.
+CUSTOMER_SECRETS_FAKE_FILE=sites/default/files/private/secrets.json
+
+ENV;
+  file_put_contents($file, $contents);
+  return "Added CUSTOMER_SECRETS_FAKE_FILE to $file; commit it.";
 }
