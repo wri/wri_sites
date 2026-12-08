@@ -2,7 +2,7 @@
   {{ attach_library('wri_toc/tocjs') }}
 {% endif %}
 {% if use_microsite_nav %}
-  {% include '@ts_wrin/_includes/_microsite-header.html.twig' %}
+  {% include '@ts_wrin/_includes/_microsite-header.html.twig' with { show_toggle: true } %}
 {% endif %}
 {% if content %}
   <div class="publication__detail robust-display subpage">
