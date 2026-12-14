@@ -1,0 +1,140 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - core.entity_view_mode.node.hero_featured
+    - field.field.node.external_resource.feeds_item
+    - field.field.node.external_resource.field_authors
+    - field.field.node.external_resource.field_intro
+    - field.field.node.external_resource.field_main_image
+    - field.field.node.external_resource.field_metatags
+    - field.field.node.external_resource.field_primary_topic
+    - field.field.node.external_resource.field_source
+    - field.field.node.external_resource.field_type
+    - field.field.node.external_resource.layout_builder__layout
+    - image.style.463x330
+    - node.type.external_resource
+  module:
+    - ds
+    - element_class_formatter
+    - layout_builder
+    - media
+    - user
+third_party_settings:
+  ds:
+    layout:
+      id: layout_card
+      library: null
+      disable_css: false
+      entity_classes: all_classes
+      settings:
+        label: ''
+    regions:
+      image:
+        - node_title
+        - field_main_image
+      intro:
+        - dek_summary_fallback
+        - field_source
+    fields:
+      dek_summary_fallback:
+        plugin_id: dek_summary_fallback
+        weight: 0
+        label: hidden
+        formatter: default
+        ft:
+          id: expert
+          settings:
+            lb: ''
+            lbw: false
+            lbw-el: ''
+            lbw-cl: ''
+            lbw-at: ''
+            lb-col: false
+            ow: false
+            ow-el: ''
+            ow-cl: ''
+            ow-at: ''
+            ow-def-at: false
+            ow-def-cl: false
+            fis: false
+            fis-el: ''
+            fis-cl: ''
+            fis-at: ''
+            fis-def-at: false
+            fi: true
+            fi-el: div
+            fi-cl: body-base
+            fi-at: ''
+            fi-def-at: false
+            prefix: ''
+            suffix: ''
+      node_title:
+        plugin_id: node_title
+        weight: 0
+        label: hidden
+        formatter: default
+        settings:
+          link: true
+          'link class': ''
+          link_target: ''
+          wrapper: div
+          class: 'block label mb-4 hocus-text-underline'
+        ft:
+          id: reset
+          settings:
+            lb: ''
+  layout_builder:
+    enabled: false
+    allow_custom: false
+id: node.external_resource.hero_featured
+targetEntityType: node
+bundle: external_resource
+mode: hero_featured
+content:
+  field_main_image:
+    type: media_thumbnail
+    label: hidden
+    settings:
+      image_link: ''
+      image_style: 463x330
+      image_loading:
+        attribute: lazy
+    third_party_settings:
+      ds:
+        ft:
+          id: reset
+          settings:
+            lb: ''
+    weight: 1
+    region: image
+  field_source:
+    type: link_ally_class
+    label: hidden
+    settings:
+      class: 'button small white offsite'
+      link_text: 'Visit Site'
+      screenreader_text: ', opens external site'
+      tag: ''
+    third_party_settings:
+      ds:
+        ft:
+          id: reset
+          settings:
+            lb: ''
+    weight: 2
+    region: intro
+hidden:
+  addtoany: true
+  addtocal: true
+  feeds_item: true
+  field_authors: true
+  field_intro: true
+  field_metatags: true
+  field_primary_topic: true
+  field_type: true
+  langcode: true
+  layout_builder__layout: true
+  links: true
+  search_api_excerpt: true
+  wri_social_sharing_block: true

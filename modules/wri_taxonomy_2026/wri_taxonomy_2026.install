@@ -10,6 +10,7 @@
  */
 function wri_taxonomy_2026_install() {
   _wri_taxonomy_2026_ensure_featured_term();
+  wri_taxonomy_2026_allow_hero_bundles();
 }
 
 /**
@@ -61,6 +62,17 @@ function wri_taxonomy_2026_update_11004() {
  */
 function wri_taxonomy_2026_update_11005() {
   _wri_taxonomy_2026_always_build_listing('field_event_listing');
+}
+
+/**
+ * Allow programs, microsites, offices and external resources in term heroes.
+ */
+function wri_taxonomy_2026_update_11006() {
+  \Drupal::service('distro_helper.updates')->updateConfig('views.view.term_featured_items', [
+    'display#hero_custom#display_options#filters',
+    'display#hero_custom#display_options#defaults',
+  ], 'wri_taxonomy_2026');
+  wri_taxonomy_2026_allow_hero_bundles();
 }
 
 /**

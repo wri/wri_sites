@@ -155,3 +155,10 @@ function wri_program_update_10408() {
 
   return t('Synced field_landing_page across translations on @count topics_and_subtopics terms.', ['@count' => $updated]);
 }
+
+/**
+ * Add the display used when featuring this type in a term hero.
+ */
+function wri_program_update_10409() {
+  \Drupal::service('distro_helper.updates')->installConfig('core.entity_view_display.node.program_center.hero_featured', 'wri_program', 'install');
+}
