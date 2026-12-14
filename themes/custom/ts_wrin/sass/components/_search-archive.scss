@@ -19,14 +19,20 @@
     margin: 0;
   }
 
-  a {
+  // BEF 8+ renders link widgets as <button>s.
+  a,
+  button.bef-link {
     display: inline-block;
     margin-top: 10px;
     @include font(var(--font-family-heading-condensed), "bold", "normal");
     @include font-line-height(15, 18);
     @include text-underline(transparent, var(--color-green-500));
     & {
+      background-color: transparent;
       background-position: left 100%;
+      border: 0;
+      border-radius: 0;
+      cursor: pointer;
       color: var(--color-green-500);
       letter-spacing: normal;
       margin-right: var(--spacer-5);
@@ -43,7 +49,8 @@
     }
   }
   a.is-active,
-  a.bef-link--selected {
+  a.bef-link--selected,
+  button.bef-link--selected {
     @include text-underline(transparent, var(--color-neutral-900));
     & {
       background-position: left 100%;

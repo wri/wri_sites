@@ -5,6 +5,7 @@
  * Contains wri_taxonomy_2026.module.
  */
 
+use Drupal\field\Entity\FieldConfig;
 use Drupal\views\ViewExecutable;
 use Drupal\views\Views;
 
@@ -39,4 +40,44 @@ function wri_taxonomy_2026_views_pre_render(ViewExecutable $view) {
   $selected->execute();
   $remaining = max(0, $view->getItemsPerPage() - count($selected->result));
   $view->result = array_slice($view->result, 0, $remaining);
+}
+
+/**
+ * Implements hook_modules_installed().
+ */
+function wri_taxonomy_2026_modules_installed($modules, $is_syncing) {
+  if (!$is_syncing) {
+    wri_taxonomy_2026_allow_hero_bundles();
+  }
+}
+
+/**
+ * Adds optional content types to the term "Featured in the Hero" field.
+ *
+ * These types come from optional modules, so they can't ship in the field's
+ * install config.
+ */
+function wri_taxonomy_2026_allow_hero_bundles() {
+  $node_types = \Drupal::entityTypeManager()->getStorage('node_type')->loadMultiple([
+    'external_resource',
+    'international_office',
+    'microsite',
+    'program_center',
+  ]);
+  foreach (['tags', 'regions', 'topics_and_subtopics'] as $vocabulary) {
+    $field = FieldConfig::load("taxonomy_term.$vocabulary.field_featured_in_the_hero");
+    if (!$field) {
+      continue;
+    }
+    $settings = $field->getSetting('handler_settings');
+    $missing = array_diff_key($node_types, $settings['target_bundles'] ?? []);
+    if (!$missing) {
+      continue;
+    }
+    foreach (array_keys($missing) as $bundle) {
+      $settings['target_bundles'][$bundle] = $bundle;
+    }
+    ksort($settings['target_bundles']);
+    $field->setSetting('handler_settings', $settings)->save();
+  }
 }

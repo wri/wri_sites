@@ -1,0 +1,13 @@
+<?php
+
+/**
+ * @file
+ * Install and update functions for wri_external_resources.
+ */
+
+/**
+ * Add the display used when featuring an external resource in a term hero.
+ */
+function wri_external_resources_update_11001() {
+  \Drupal::service('distro_helper.updates')->installConfig('core.entity_view_display.node.external_resource.hero_featured', 'wri_external_resources', 'optional');
+}
