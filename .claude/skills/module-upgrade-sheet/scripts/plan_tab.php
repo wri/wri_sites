@@ -11,21 +11,6 @@
  * prints a short report.
  */
 
-// Rows whose name has no "(machine_name)".
-const ALIASES = [
-  'ai' => 'ai',
-  'better passwords' => 'better_passwords',
-  'cloudflare' => 'cloudflare',
-  'pantheon advanced page cache' => 'pantheon_advanced_page_cache',
-  'robotstxt' => 'robotstxt',
-  'rename admin paths' => 'rename_admin_paths',
-  'ai provider open ai' => 'ai_provider_openai',
-  'ai image alt text' => 'ai_image_alt_text',
-  'menu item extras' => 'menu_item_extras',
-  'layout_custom_section_classes' => 'layout_custom_section_classes',
-  'search api pantheon' => 'search_api_pantheon',
-  's3 file system' => 's3fs',
-];
 const PARENT_PREFIX = [
   'metatag_' => 'metatag',
   'schema_' => 'schema_metatag',
@@ -47,14 +32,18 @@ const NEW_SKIP = [
 function candidates(string $name, array $sub): array {
   preg_match_all('/\(([a-z0-9_\-]+)\)/', $name, $m);
   $machines = $m[1];
-  $alias = ALIASES[strtolower(trim($name))] ?? NULL;
-  if ($alias) {
-    $machines[] = $alias;
-  }
   $out = [];
   foreach ($machines as $machine) {
+    if ($machine === 'wri_sites') {
+      $out[] = 'wri/wri_sites';
+      break;
+    }
     // Custom code ships with wri_sites; leave these rows alone.
     if (str_starts_with($machine, 'wri_') || $machine === 'ts_wrin') {
+      break;
+    }
+    if ($machine === 'ts_styleguide') {
+      $out[] = 'thinkshout/ts_styleguide';
       break;
     }
     $out[] = "drupal/$machine";

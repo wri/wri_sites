@@ -43,7 +43,7 @@ For each tab:
    - `<Tab>-de.json`: one `update_values` payload for columns D:E. Matched rows get Live version = main and Post-upgrade = develop, or "No Change" if the two match. Unmatched rows are `null`, so they stay as they are.
    - `<Tab>-new.json`: changed packages with no row in the tab, prefixed by a heading row.
 
-   Review the "Unmatched rows" list it prints. Custom `wri_*` rows and packages no longer in composer are expected there. If a contrib module is missing because its name has no `(machine_name)`, add it to `ALIASES` in `plan_tab.php` and rerun.
+   Review the "Unmatched rows" list it prints. Custom `wri_*` rows and packages no longer in composer are expected there. If a contrib module is missing because its name has no `(machine_name)`, add the machine name to that row's Name cell in the sheet (e.g. `Cloudflare (cloudflare)`) and rerun.
 3. **Spot-check alignment before writing.** Read a few B cells at row numbers from the plan, e.g. the first and last rows of the D:E range and one in the middle. Confirm each name matches the module the plan assigned to that row.
 4. Write the D:E values with `update_values`, using the range and values from `<Tab>-de.json`. The `updatedRows` in the response should equal the matched-row count the script printed.
 5. Add the new rows with `append_values`, using the range and values in `<Tab>-new.json`. Append is used because it grows the grid when the tab is short on rows. Skip this step if there are no new rows.
