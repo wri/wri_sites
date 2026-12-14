@@ -1,0 +1,201 @@
+# French translations for WRI sites strings, from code and shipped config.
+msgid ""
+msgstr ""
+"Project-Id-Version: wri_common\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"Language: fr\n"
+
+# Code: templates and plugins.
+
+msgid "Accessibility"
+msgstr "Accessibilité"
+
+msgid "Skip to main content"
+msgstr "Aller au contenu principal"
+
+msgid "Breadcrumb"
+msgstr "Fil d'Ariane"
+
+msgid "Home"
+msgstr "Accueil"
+
+msgid "Current page"
+msgstr "Page actuelle"
+
+msgid "Go to page @key"
+msgstr "Aller à la page @key"
+
+msgid "Go to first page"
+msgstr "Aller à la première page"
+
+msgid "First page"
+msgstr "Première page"
+
+msgid "Go to previous page"
+msgstr "Aller à la page précédente"
+
+msgid "Previous page"
+msgstr "Page précédente"
+
+msgid "Go to next page"
+msgstr "Aller à la page suivante"
+
+msgid "Next page"
+msgstr "Page suivante"
+
+msgid "Go to last page"
+msgstr "Aller à la dernière page"
+
+msgid "Last page"
+msgstr "Dernière page"
+
+msgid "View all Projects and Initiatives"
+msgstr "Voir tous les projets et initiatives"
+
+msgid "Watch the Video"
+msgstr "Regarder la vidéo"
+
+msgid "Past @type"
+msgstr "@type passé"
+
+msgid "Past Event"
+msgstr "Événement passé"
+
+msgid "Toggle Search Menu"
+msgstr "Afficher/masquer le menu de recherche"
+
+msgid "Close Search Menu"
+msgstr "Fermer le menu de recherche"
+
+msgid "Search Menu"
+msgstr "Menu de recherche"
+
+msgid "Toggle Language Menu"
+msgstr "Afficher/masquer le menu des langues"
+
+# Source string has a typo; it must match the template exactly.
+msgid "Close Langauge Menu"
+msgstr "Fermer le menu des langues"
+
+msgid "Language Menu"
+msgstr "Menu des langues"
+
+msgid "Toggle Mega Menu"
+msgstr "Afficher/masquer le menu principal"
+
+msgid "Close Mega Menu"
+msgstr "Fermer le menu principal"
+
+msgid "Open mobile menu"
+msgstr "Ouvrir le menu mobile"
+
+msgid "Menu Toggle"
+msgstr "Afficher/masquer le menu"
+
+msgid ""
+"This site is protected by reCAPTCHA and the Google\n"
+"        <a target=\"_blank\" href=\":google-privacy\">Privacy Policy</a> and <a target=\"_blank\" href=\":google-terms\">Terms of Service</a> apply."
+msgstr "Ce site est protégé par reCAPTCHA, et la <a target=\"_blank\" href=\":google-privacy\">Politique de confidentialité</a> et les <a target=\"_blank\" href=\":google-terms\">Conditions d'utilisation</a> de Google s'appliquent."
+
+# Config: term pages, search and views.
+
+msgid "Featured Resources"
+msgstr "Ressources à la une"
+
+msgid "Resources"
+msgstr "Ressources"
+
+msgid "Related Projects & Initiatives"
+msgstr "Projets et initiatives associés"
+
+msgid "Events"
+msgstr "Événements"
+
+msgid "View all resources"
+msgstr "Voir toutes les ressources"
+
+msgid "All Topics"
+msgstr "Tous les thèmes"
+
+msgid "Apply"
+msgstr "Appliquer"
+
+msgid "<span class='totals'>@total Resources</span><span class='query'> for </span>"
+msgstr "<span class='totals'>@total ressources</span><span class='query'> pour </span>"
+
+msgid "Explore [node:title]"
+msgstr "Découvrir [node:title]"
+
+msgid "Search Resources"
+msgstr "Rechercher des ressources"
+
+msgid "Filter Results"
+msgstr "Filtrer les résultats"
+
+msgid "Filter"
+msgstr "Filtrer"
+
+msgid "Sort"
+msgstr "Trier"
+
+msgid "Alphabetical"
+msgstr "Ordre alphabétique"
+
+msgid "Most Recent"
+msgstr "Plus récents"
+
+msgid "Featured"
+msgstr "À la une"
+
+msgid "No resources found."
+msgstr "Aucune ressource trouvée."
+
+msgid "Search"
+msgstr "Rechercher"
+
+msgid "Search WRI.org"
+msgstr "Rechercher sur WRI.org"
+
+msgid "What can we help you find?"
+msgstr "Que recherchez-vous ?"
+
+msgid "Not sure where to find something? Search all of the site's content."
+msgstr "Vous ne savez pas où trouver quelque chose ? Recherchez dans tout le contenu du site."
+
+msgid "Stay Informed"
+msgstr "Restez informé"
+
+# Config: menu and block labels, mostly visually hidden and read by screen readers.
+
+msgid "Main navigation"
+msgstr "Navigation principale"
+
+msgid "Secondary Navigation"
+msgstr "Navigation secondaire"
+
+msgid "Mega Menu"
+msgstr "Menu principal"
+
+msgid "Social menu"
+msgstr "Menu des réseaux sociaux"
+
+msgid "Quick Links"
+msgstr "Liens rapides"
+
+msgid "Language switcher"
+msgstr "Sélecteur de langue"
+
+msgid "Footer menu - main"
+msgstr "Menu du pied de page - principal"
+
+msgid "Footer menu - secondary"
+msgstr "Menu du pied de page - secondaire"
+
+msgid "Footer menu - Offices"
+msgstr "Menu du pied de page - bureaux"
+
+msgid "Footer menu - Additional"
+msgstr "Menu du pied de page - supplémentaire"
