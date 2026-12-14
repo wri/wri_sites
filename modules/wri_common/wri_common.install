@@ -5,6 +5,7 @@
  * Update hooks for wri_article.
  */
 
+use Drupal\Component\Gettext\PoStreamReader;
 use Drupal\Core\Config\FileStorage;
 use Drupal\Core\Config\InstallStorage;
 
@@ -524,7 +525,7 @@ function _wri_common_import_po(string $langcode, string $uri): void {
     return;
   }
   $storage = \Drupal::service('locale.storage');
-  $reader = new \Drupal\Component\Gettext\PoStreamReader();
+  $reader = new PoStreamReader();
   $reader->setLangcode($langcode);
   $reader->setURI($uri);
   $reader->open();
