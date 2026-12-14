@@ -166,7 +166,7 @@
         "drupal/asset_injector": "^2.9",
         "drupal/auto_entitylabel": "^3.0@beta",
         "drupal/autoban": "^1.10",
-        "drupal/better_exposed_filters": "^7.1",
+        "drupal/better_exposed_filters": "^8.0",
         "drupal/better_passwords": "^2.2",
         "drupal/block_list_override": "^1.0",
         "drupal/cer": "^5.0@beta",
