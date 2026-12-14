@@ -5,6 +5,8 @@
  * Update hooks for wri_region.
  */
 
+use Drupal\language\ConfigurableLanguageManagerInterface;
+
 /**
  * Implements hook_update_dependencies().
  */
@@ -57,4 +59,37 @@ function wri_region_update_10003() {
   ], 'wri_region', 'install');
 
   return t('Synced field_landing_page across translations on @count regions terms.', ['@count' => $updated]);
+}
+
+/**
+ * Points the narrative default value and its help text at the experts listing.
+ */
+function wri_region_update_10004() {
+  $name = 'field.field.node.region.field_narrative_taxonomy';
+  $experts_path = '/' . wri_common_experts_listing_url()->getInternalPath();
+  $base = \Drupal::configFactory()->getEditable($name);
+  $configs = [$base];
+  $language_manager = \Drupal::languageManager();
+  if ($language_manager instanceof ConfigurableLanguageManagerInterface) {
+    foreach (array_keys($language_manager->getLanguages()) as $langcode) {
+      $configs[] = $language_manager->getLanguageConfigOverride($langcode, $name);
+    }
+  }
+  foreach ($configs as $config) {
+    if ($default = $config->get('default_value.0.value')) {
+      $default = preg_replace('#href="[^"]*">Experts<#', 'href="' . $experts_path . '">Experts<', $default);
+      $config->set('default_value.0.value', $default);
+    }
+    // Overrides without their own default value fall back to the base one.
+    $default = $config->get('default_value.0.value') ?? $base->get('default_value.0.value');
+    $description = $config->get('description');
+    if ($default && $description && str_contains($description, '<code>')) {
+      // Brackets are encoded so the tokens in the example aren't replaced.
+      $code = str_replace(['[', ']'], ['&#91;', '&#93;'], htmlspecialchars($default, ENT_QUOTES | ENT_HTML5));
+      $config->set('description', preg_replace_callback('#<code>.*</code>#s', fn() => '<code>' . $code . '</code>', $description));
+    }
+    if (!$config->isNew()) {
+      $config->save();
+    }
+  }
 }

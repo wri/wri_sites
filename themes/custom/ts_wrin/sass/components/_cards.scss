@@ -36,6 +36,12 @@
     }
   }
 
+  // Without an image there's nothing for the text to overlap.
+  &.no-image .card-text {
+    margin-top: 0;
+    padding-top: 0;
+  }
+
   &.small-text {
     @include font(var(--font-family-heading-condensed), "semi-bold");
     @include font-line-height(15);

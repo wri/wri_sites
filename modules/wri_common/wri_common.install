@@ -5,6 +5,7 @@
  * Update hooks for wri_article.
  */
 
+use Drupal\Component\Gettext\PoStreamReader;
 use Drupal\Core\Config\FileStorage;
 use Drupal\Core\Config\InstallStorage;
 
@@ -501,5 +502,56 @@ function wri_common_update_11001() {
   }
   if ($moduleHandler->moduleExists('twitter_api_block')) {
     \Drupal::service('module_installer')->uninstall(['twitter_api_block'], TRUE);
+  }
+}
+
+/**
+ * Imports interface translations from translations/*.po.
+ */
+function wri_common_update_11002() {
+  foreach (glob(__DIR__ . '/translations/*.po') as $file) {
+    _wri_common_import_po(basename($file, '.po'), $file);
+  }
+}
+
+/**
+ * Imports a .po file, only filling strings that are untranslated or English.
+ *
+ * Existing real translations are kept; some sites saved English as the
+ * translation (e.g. "Page"), which a normal locale import won't replace.
+ */
+function _wri_common_import_po(string $langcode, string $uri): void {
+  if (!\Drupal::moduleHandler()->moduleExists('locale') || !\Drupal::languageManager()->getLanguage($langcode)) {
+    return;
+  }
+  $storage = \Drupal::service('locale.storage');
+  $reader = new PoStreamReader();
+  $reader->setLangcode($langcode);
+  $reader->setURI($uri);
+  $reader->open();
+  $lids = [];
+  while ($item = $reader->readItem()) {
+    if ($item->isPlural() || $item->getSource() === '' || $item->getTranslation() === '') {
+      continue;
+    }
+    $values = ['source' => $item->getSource(), 'context' => (string) $item->getContext()];
+    $string = $storage->findString($values) ?? $storage->createString($values)->save();
+    $existing = $storage->findTranslation(['language' => $langcode, 'lid' => $string->lid]);
+    $translated = $existing && $existing->isTranslation();
+    if ($translated && $existing->getString() !== $item->getSource()) {
+      continue;
+    }
+    $storage->createTranslation([
+      'lid' => $string->lid,
+      'language' => $langcode,
+      'translation' => $item->getTranslation(),
+      'customized' => LOCALE_CUSTOMIZED,
+      'is_new' => !$translated,
+    ])->save();
+    $lids[] = $string->lid;
+  }
+  $reader->close();
+  if ($lids) {
+    _locale_refresh_translations([$langcode], $lids);
   }
 }

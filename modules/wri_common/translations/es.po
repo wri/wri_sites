@@ -1,0 +1,210 @@
+# Spanish translations for WRI sites strings, from code and shipped config.
+msgid ""
+msgstr ""
+"Project-Id-Version: wri_common\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Language: es\n"
+
+# Code: templates and plugins.
+
+msgid "Page"
+msgstr "Página"
+
+msgid "Accessibility"
+msgstr "Accesibilidad"
+
+msgid "Skip to main content"
+msgstr "Saltar al contenido principal"
+
+msgid "Breadcrumb"
+msgstr "Ruta de navegación"
+
+msgid "Home"
+msgstr "Inicio"
+
+msgid "Pagination"
+msgstr "Paginación"
+
+msgid "Current page"
+msgstr "Página actual"
+
+msgid "Go to page @key"
+msgstr "Ir a la página @key"
+
+msgid "Go to first page"
+msgstr "Ir a la primera página"
+
+msgid "First page"
+msgstr "Primera página"
+
+msgid "Go to previous page"
+msgstr "Ir a la página anterior"
+
+msgid "Previous page"
+msgstr "Página anterior"
+
+msgid "Go to next page"
+msgstr "Ir a la página siguiente"
+
+msgid "Next page"
+msgstr "Página siguiente"
+
+msgid "Go to last page"
+msgstr "Ir a la última página"
+
+msgid "Last page"
+msgstr "Última página"
+
+msgid "View all Projects and Initiatives"
+msgstr "Ver todos los proyectos e iniciativas"
+
+msgid "Watch the Video"
+msgstr "Ver el video"
+
+msgid "Past @type"
+msgstr "@type anterior"
+
+msgid "Past Event"
+msgstr "Evento anterior"
+
+msgid "Toggle Search Menu"
+msgstr "Abrir o cerrar el menú de búsqueda"
+
+msgid "Close Search Menu"
+msgstr "Cerrar el menú de búsqueda"
+
+msgid "Search Menu"
+msgstr "Menú de búsqueda"
+
+msgid "Toggle Language Menu"
+msgstr "Abrir o cerrar el menú de idiomas"
+
+# Source string has a typo; it must match the template exactly.
+msgid "Close Langauge Menu"
+msgstr "Cerrar el menú de idiomas"
+
+msgid "Language Menu"
+msgstr "Menú de idiomas"
+
+msgid "Toggle Mega Menu"
+msgstr "Abrir o cerrar el menú principal"
+
+msgid "Close Mega Menu"
+msgstr "Cerrar el menú principal"
+
+msgid "Open mobile menu"
+msgstr "Abrir el menú móvil"
+
+msgid "Menu Toggle"
+msgstr "Abrir o cerrar el menú"
+
+msgid ""
+"This site is protected by reCAPTCHA and the Google\n"
+"        <a target=\"_blank\" href=\":google-privacy\">Privacy Policy</a> and <a target=\"_blank\" href=\":google-terms\">Terms of Service</a> apply."
+msgstr "Este sitio está protegido por reCAPTCHA y se aplican la <a target=\"_blank\" href=\":google-privacy\">Política de privacidad</a> y los <a target=\"_blank\" href=\":google-terms\">Términos del servicio</a> de Google."
+
+# Config: term pages, search and views.
+
+msgid "Featured Resources"
+msgstr "Recursos destacados"
+
+msgid "Resources"
+msgstr "Recursos"
+
+msgid "Related Projects & Initiatives"
+msgstr "Proyectos e iniciativas relacionados"
+
+msgid "Events"
+msgstr "Eventos"
+
+msgid "View all resources"
+msgstr "Ver todos los recursos"
+
+msgid "All Topics"
+msgstr "Todos los temas"
+
+msgid "Apply"
+msgstr "Aplicar"
+
+msgid "<span class='totals'>@total Resources</span><span class='query'> for </span>"
+msgstr "<span class='totals'>@total Recursos</span><span class='query'> para </span>"
+
+msgid "Explore [node:title]"
+msgstr "Explorar [node:title]"
+
+msgid "Search Resources"
+msgstr "Buscar recursos"
+
+msgid "Filter Results"
+msgstr "Filtrar resultados"
+
+msgid "Filter"
+msgstr "Filtrar"
+
+msgid "Sort"
+msgstr "Ordenar"
+
+msgid "Alphabetical"
+msgstr "Alfabético"
+
+msgid "Most Recent"
+msgstr "Más reciente"
+
+msgid "Featured"
+msgstr "Destacado"
+
+msgid "No resources found."
+msgstr "No se encontraron recursos."
+
+msgid "Search"
+msgstr "Buscar"
+
+msgid "Search WRI.org"
+msgstr "Buscar en WRI.org"
+
+msgid "What can we help you find?"
+msgstr "¿Qué podemos ayudarle a encontrar?"
+
+msgid "Not sure where to find something? Search all of the site's content."
+msgstr "¿No sabe dónde encontrar algo? Busque en todo el contenido del sitio."
+
+msgid "Stay Informed"
+msgstr "Manténgase informado"
+
+msgid "&copy; [current-date:html_year] World Resources Institute"
+msgstr "&copy; [current-date:html_year] Instituto de Recursos Mundiales"
+
+# Config: menu and block labels, mostly visually hidden and read by screen readers.
+
+msgid "Main navigation"
+msgstr "Navegación principal"
+
+msgid "Secondary Navigation"
+msgstr "Navegación secundaria"
+
+msgid "Mega Menu"
+msgstr "Menú principal"
+
+msgid "Social menu"
+msgstr "Menú de redes sociales"
+
+msgid "Quick Links"
+msgstr "Enlaces rápidos"
+
+msgid "Language switcher"
+msgstr "Selector de idioma"
+
+msgid "Footer menu - main"
+msgstr "Menú del pie de página - principal"
+
+msgid "Footer menu - secondary"
+msgstr "Menú del pie de página - secundario"
+
+msgid "Footer menu - Offices"
+msgstr "Menú del pie de página - oficinas"
+
+msgid "Footer menu - Additional"
+msgstr "Menú del pie de página - adicional"

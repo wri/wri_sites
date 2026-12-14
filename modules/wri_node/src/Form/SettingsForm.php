@@ -7,7 +7,6 @@ use Drupal\Core\Config\TypedConfigManagerInterface;
 use Drupal\Core\Extension\ModuleExtensionList;
 use Drupal\Core\Form\ConfigFormBase;
 use Drupal\Core\Form\FormStateInterface;
-use Drupal\Core\Routing\RequestContext;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -23,19 +22,11 @@ class SettingsForm extends ConfigFormBase {
   protected $moduleExtensionList;
 
   /**
-   * The request context.
-   *
-   * @var \Drupal\Core\Routing\RequestContext
-   */
-  protected $requestContext;
-
-  /**
    * {@inheritdoc}
    */
-  public function __construct(ConfigFactoryInterface $config_factory, TypedConfigManagerInterface $typed_config_manager, ModuleExtensionList $module_extension_list, RequestContext $request_context) {
+  public function __construct(ConfigFactoryInterface $config_factory, TypedConfigManagerInterface $typed_config_manager, ModuleExtensionList $module_extension_list) {
     parent::__construct($config_factory, $typed_config_manager);
     $this->moduleExtensionList = $module_extension_list;
-    $this->requestContext = $request_context;
   }
 
   /**
@@ -45,8 +36,7 @@ class SettingsForm extends ConfigFormBase {
     return new static(
       $container->get('config.factory'),
       $container->get('config.typed'),
-      $container->get('extension.list.module'),
-      $container->get('router.request_context')
+      $container->get('extension.list.module')
     );
   }
 
@@ -95,15 +85,6 @@ class SettingsForm extends ConfigFormBase {
       '#title' => $this->t('And word for "within" in the phrase "is part of X-project within Y-topic"'),
       '#config_target' => 'wri_node.settings:within_phrase',
       '#required' => TRUE,
-    ];
-
-    $form['person_listing_url'] = [
-      '#type' => 'textfield',
-      '#title' => $this->t('Person listing url'),
-      '#config_target' => 'wri_node.settings:person_listing_url',
-      '#size' => 40,
-      '#description' => $this->t('If a narrative taxonomy contains a person link that has been unpublished, link to this url instead.'),
-      '#field_prefix' => $this->requestContext->getCompleteBaseUrl(),
     ];
 
     $form['disable_ads_data_redaction'] = [

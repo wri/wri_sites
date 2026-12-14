@@ -14,7 +14,6 @@ use Drupal\paragraphs\Entity\Paragraph;
 function wri_node_update_9501() {
   \Drupal::service('distro_helper.updates')->updateConfig('wri_node.settings', [
     'unpublished_person_phrase',
-    'person_listing_url',
   ], 'wri_node', 'install');
 }
 
@@ -442,4 +441,13 @@ function wri_node_update_10600() {
 function wri_node_update_10601() {
   \Drupal::service('distro_helper.updates')->installConfig('core.entity_view_mode.node.hero_featured', 'wri_node', 'install');
   \Drupal::service('distro_helper.updates')->installConfig('core.entity_view_mode.node.landing_page_cta', 'wri_node', 'install');
+}
+
+/**
+ * Removes the person_listing_url setting, now read from the experts view.
+ */
+function wri_node_update_10602() {
+  \Drupal::configFactory()->getEditable('wri_node.settings')
+    ->clear('person_listing_url')
+    ->save();
 }

@@ -366,3 +366,38 @@ function wri_taxonomy_update_10610() {
     'display#default#display_options#filters#type',
   ], 'wri_taxonomy', 'install');
 }
+
+/**
+ * Translates the resource library CTA block into each site language.
+ */
+function wri_taxonomy_update_10611() {
+  $translations = [
+    'zh-hans' => '浏览完整资料库',
+    'id' => 'Jelajahi Perpustakaan Sumber Daya kami',
+    'es' => 'Explore nuestra biblioteca completa de recursos',
+    'pt-br' => 'Explore nossa biblioteca completa de recursos',
+    'fr' => 'Découvrez notre bibliothèque complète de ressources',
+  ];
+  $blocks = \Drupal::entityTypeManager()->getStorage('block_content')
+    ->loadByProperties(['uuid' => '8d9546bf-84e4-4412-9b8c-0804d6845252']);
+  $block = reset($blocks);
+  if (!$block || !$block->isTranslatable()) {
+    return;
+  }
+  $language_manager = \Drupal::languageManager();
+  $link = $block->get('field_link')->first()?->getValue() ?? ['uri' => 'internal:/resources'];
+  $added = FALSE;
+  foreach ($translations as $langcode => $text) {
+    if (!$language_manager->getLanguage($langcode) || $block->hasTranslation($langcode)) {
+      continue;
+    }
+    $block->addTranslation($langcode, [
+      'info' => $text,
+      'field_link' => ['title' => $text] + $link,
+    ]);
+    $added = TRUE;
+  }
+  if ($added) {
+    $block->save();
+  }
+}

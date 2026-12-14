@@ -1,0 +1,207 @@
+# Indonesian translations for WRI sites strings, from code and shipped config.
+msgid ""
+msgstr ""
+"Project-Id-Version: wri_common\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"Language: id\n"
+
+# Code: templates and plugins.
+
+msgid "Page"
+msgstr "Halaman"
+
+msgid "Accessibility"
+msgstr "Aksesibilitas"
+
+msgid "Skip to main content"
+msgstr "Lompat ke konten utama"
+
+msgid "Breadcrumb"
+msgstr "Jejak navigasi"
+
+msgid "Home"
+msgstr "Beranda"
+
+msgid "Pagination"
+msgstr "Penomoran halaman"
+
+msgid "Current page"
+msgstr "Halaman saat ini"
+
+msgid "Go to page @key"
+msgstr "Ke halaman @key"
+
+msgid "Go to first page"
+msgstr "Ke halaman pertama"
+
+msgid "First page"
+msgstr "Halaman pertama"
+
+msgid "Go to previous page"
+msgstr "Ke halaman sebelumnya"
+
+msgid "Previous page"
+msgstr "Halaman sebelumnya"
+
+msgid "Go to next page"
+msgstr "Ke halaman berikutnya"
+
+msgid "Next page"
+msgstr "Halaman berikutnya"
+
+msgid "Go to last page"
+msgstr "Ke halaman terakhir"
+
+msgid "Last page"
+msgstr "Halaman terakhir"
+
+msgid "View all Projects and Initiatives"
+msgstr "Lihat semua Proyek dan Inisiatif"
+
+msgid "Watch the Video"
+msgstr "Tonton Video"
+
+msgid "Past @type"
+msgstr "@type Sebelumnya"
+
+msgid "Past Event"
+msgstr "Acara Sebelumnya"
+
+msgid "Toggle Search Menu"
+msgstr "Buka/tutup menu pencarian"
+
+msgid "Close Search Menu"
+msgstr "Tutup menu pencarian"
+
+msgid "Search Menu"
+msgstr "Menu pencarian"
+
+msgid "Toggle Language Menu"
+msgstr "Buka/tutup menu bahasa"
+
+# Source string has a typo; it must match the template exactly.
+msgid "Close Langauge Menu"
+msgstr "Tutup menu bahasa"
+
+msgid "Language Menu"
+msgstr "Menu bahasa"
+
+msgid "Toggle Mega Menu"
+msgstr "Buka/tutup menu utama"
+
+msgid "Close Mega Menu"
+msgstr "Tutup menu utama"
+
+msgid "Open mobile menu"
+msgstr "Buka menu seluler"
+
+msgid "Menu Toggle"
+msgstr "Buka/tutup menu"
+
+msgid ""
+"This site is protected by reCAPTCHA and the Google\n"
+"        <a target=\"_blank\" href=\":google-privacy\">Privacy Policy</a> and <a target=\"_blank\" href=\":google-terms\">Terms of Service</a> apply."
+msgstr "Situs ini dilindungi oleh reCAPTCHA serta berlaku <a target=\"_blank\" href=\":google-privacy\">Kebijakan Privasi</a> dan <a target=\"_blank\" href=\":google-terms\">Persyaratan Layanan</a> Google."
+
+# Config: term pages, search and views.
+
+msgid "Featured Resources"
+msgstr "Sumber Daya Pilihan"
+
+msgid "Resources"
+msgstr "Sumber Daya"
+
+msgid "Related Projects & Initiatives"
+msgstr "Proyek & Inisiatif Terkait"
+
+msgid "Events"
+msgstr "Acara"
+
+msgid "View all resources"
+msgstr "Lihat semua sumber daya"
+
+msgid "All Topics"
+msgstr "Semua Topik"
+
+msgid "Apply"
+msgstr "Terapkan"
+
+msgid "<span class='totals'>@total Resources</span><span class='query'> for </span>"
+msgstr "<span class='totals'>@total Sumber Daya</span><span class='query'> untuk </span>"
+
+msgid "Explore [node:title]"
+msgstr "Jelajahi [node:title]"
+
+msgid "Search Resources"
+msgstr "Cari sumber daya"
+
+msgid "Filter Results"
+msgstr "Saring hasil"
+
+msgid "Filter"
+msgstr "Saring"
+
+msgid "Sort"
+msgstr "Urutkan"
+
+msgid "Alphabetical"
+msgstr "Sesuai abjad"
+
+msgid "Most Recent"
+msgstr "Terbaru"
+
+msgid "Featured"
+msgstr "Pilihan"
+
+msgid "No resources found."
+msgstr "Sumber daya tidak ditemukan."
+
+msgid "Search"
+msgstr "Cari"
+
+msgid "Search WRI.org"
+msgstr "Cari di WRI.org"
+
+msgid "What can we help you find?"
+msgstr "Apa yang bisa kami bantu untuk Anda temukan?"
+
+msgid "Not sure where to find something? Search all of the site's content."
+msgstr "Tidak yakin di mana menemukan sesuatu? Cari semua konten situs."
+
+msgid "Stay Informed"
+msgstr "Tetap Terinformasi"
+
+# Config: menu and block labels, mostly visually hidden and read by screen readers.
+
+msgid "Main navigation"
+msgstr "Navigasi utama"
+
+msgid "Secondary Navigation"
+msgstr "Navigasi sekunder"
+
+msgid "Mega Menu"
+msgstr "Menu utama"
+
+msgid "Social menu"
+msgstr "Menu media sosial"
+
+msgid "Quick Links"
+msgstr "Tautan Cepat"
+
+msgid "Language switcher"
+msgstr "Pengalih bahasa"
+
+msgid "Footer menu - main"
+msgstr "Menu footer - utama"
+
+msgid "Footer menu - secondary"
+msgstr "Menu footer - sekunder"
+
+msgid "Footer menu - Offices"
+msgstr "Menu footer - kantor"
+
+msgid "Footer menu - Additional"
+msgstr "Menu footer - tambahan"

@@ -1,0 +1,210 @@
+# Simplified Chinese translations for WRI sites strings, from code and shipped config.
+msgid ""
+msgstr ""
+"Project-Id-Version: wri_common\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"Language: zh-hans\n"
+
+# Code: templates and plugins.
+
+msgid "Page"
+msgstr "页面"
+
+msgid "Accessibility"
+msgstr "无障碍"
+
+msgid "Skip to main content"
+msgstr "跳转到主要内容"
+
+msgid "Breadcrumb"
+msgstr "面包屑"
+
+msgid "Home"
+msgstr "首页"
+
+msgid "Pagination"
+msgstr "分页"
+
+msgid "Current page"
+msgstr "当前页"
+
+msgid "Go to page @key"
+msgstr "转到页面 @key"
+
+msgid "Go to first page"
+msgstr "转到第一页"
+
+msgid "First page"
+msgstr "第一页"
+
+msgid "Go to previous page"
+msgstr "转到上一页"
+
+msgid "Previous page"
+msgstr "上一页"
+
+msgid "Go to next page"
+msgstr "转到下一页"
+
+msgid "Next page"
+msgstr "下一页"
+
+msgid "Go to last page"
+msgstr "转到最后一页"
+
+msgid "Last page"
+msgstr "最后一页"
+
+msgid "View all Projects and Initiatives"
+msgstr "查看所有项目和倡议"
+
+msgid "Watch the Video"
+msgstr "观看视频"
+
+msgid "Past @type"
+msgstr "过往@type"
+
+msgid "Past Event"
+msgstr "过往活动"
+
+msgid "Toggle Search Menu"
+msgstr "切换搜索菜单"
+
+msgid "Close Search Menu"
+msgstr "关闭搜索菜单"
+
+msgid "Search Menu"
+msgstr "搜索菜单"
+
+msgid "Toggle Language Menu"
+msgstr "切换语言菜单"
+
+# Source string has a typo; it must match the template exactly.
+msgid "Close Langauge Menu"
+msgstr "关闭语言菜单"
+
+msgid "Language Menu"
+msgstr "语言菜单"
+
+msgid "Toggle Mega Menu"
+msgstr "切换主菜单"
+
+msgid "Close Mega Menu"
+msgstr "关闭主菜单"
+
+msgid "Open mobile menu"
+msgstr "打开移动端菜单"
+
+msgid "Menu Toggle"
+msgstr "菜单切换"
+
+msgid ""
+"This site is protected by reCAPTCHA and the Google\n"
+"        <a target=\"_blank\" href=\":google-privacy\">Privacy Policy</a> and <a target=\"_blank\" href=\":google-terms\">Terms of Service</a> apply."
+msgstr "本网站受 reCAPTCHA 保护，并适用 Google <a target=\"_blank\" href=\":google-privacy\">隐私政策</a>和<a target=\"_blank\" href=\":google-terms\">服务条款</a>。"
+
+# Config: term pages, search and views.
+
+msgid "Featured Resources"
+msgstr "精选资料"
+
+msgid "Resources"
+msgstr "资料"
+
+msgid "Related Projects & Initiatives"
+msgstr "相关项目和倡议"
+
+msgid "Events"
+msgstr "活动"
+
+msgid "View all resources"
+msgstr "查看所有资料"
+
+msgid "All Topics"
+msgstr "所有主题"
+
+msgid "Apply"
+msgstr "应用"
+
+msgid "<span class='totals'>@total Resources</span><span class='query'> for </span>"
+msgstr "<span class='totals'>@total 条资料</span><span class='query'> 关于 </span>"
+
+msgid "Explore [node:title]"
+msgstr "探索[node:title]"
+
+msgid "Search Resources"
+msgstr "搜索资料"
+
+msgid "Filter Results"
+msgstr "筛选结果"
+
+msgid "Filter"
+msgstr "筛选"
+
+msgid "Sort"
+msgstr "排序"
+
+msgid "Alphabetical"
+msgstr "按字母顺序"
+
+msgid "Most Recent"
+msgstr "最新"
+
+msgid "Featured"
+msgstr "精选"
+
+msgid "No resources found."
+msgstr "未找到资料。"
+
+msgid "Search"
+msgstr "搜索"
+
+msgid "Search WRI.org"
+msgstr "搜索 WRI.org"
+
+msgid "What can we help you find?"
+msgstr "您在寻找什么？"
+
+msgid "Not sure where to find something? Search all of the site's content."
+msgstr "不确定在哪里找到所需内容？搜索网站全部内容。"
+
+msgid "Stay Informed"
+msgstr "获取最新资讯"
+
+msgid "&copy; [current-date:html_year] World Resources Institute"
+msgstr "&copy; [current-date:html_year] 世界资源研究所"
+
+# Config: menu and block labels, mostly visually hidden and read by screen readers.
+
+msgid "Main navigation"
+msgstr "主导航"
+
+msgid "Secondary Navigation"
+msgstr "次要导航"
+
+msgid "Mega Menu"
+msgstr "主菜单"
+
+msgid "Social menu"
+msgstr "社交媒体菜单"
+
+msgid "Quick Links"
+msgstr "快速链接"
+
+msgid "Language switcher"
+msgstr "语言切换器"
+
+msgid "Footer menu - main"
+msgstr "页脚菜单 - 主要"
+
+msgid "Footer menu - secondary"
+msgstr "页脚菜单 - 次要"
+
+msgid "Footer menu - Offices"
+msgstr "页脚菜单 - 办公室"
+
+msgid "Footer menu - Additional"
+msgstr "页脚菜单 - 其他"

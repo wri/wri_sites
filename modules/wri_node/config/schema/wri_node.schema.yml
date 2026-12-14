@@ -5,9 +5,6 @@ wri_node.settings:
     unpublished_person_phrase:
       type: text
       label: 'Unpublished Person phrase'
-    person_listing_url:
-      type: path
-      label: 'Person listing url'
     use_fallback_image:
       type: boolean
       label: 'Use a fallback image?'

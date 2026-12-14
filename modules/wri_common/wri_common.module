@@ -572,14 +572,32 @@ function wri_common_person_link_fallback(EntityInterface $node) {
   $url = wri_common_url_from_node_project($node);
 
   if (!$url) {
-    $url = Url::fromUserInput(\Drupal::config('wri_node.settings')
-      ->get('person_listing_url'));
+    $url = wri_common_experts_listing_url();
   }
 
-  // Fallback to the /about/experts page.
   $link = Link::fromTextAndUrl(\Drupal::config('wri_node.settings')->get('unpublished_person_phrase'), $url)->toString();
 
   return $link;
+}
+
+/**
+ * Returns the URL of the Experts & Staff listing page.
+ *
+ * The view path differs per site (e.g. /sobre/equipo on WRI Español).
+ *
+ * @return \Drupal\Core\Url
+ *   The experts listing URL.
+ */
+function wri_common_experts_listing_url(): Url {
+  try {
+    $url = Url::fromRoute('view.experts_staff.experts_staff1');
+    // Throws if the route doesn't exist.
+    $url->getInternalPath();
+    return $url;
+  }
+  catch (\Exception $e) {
+    return Url::fromUserInput('/about/experts-staff');
+  }
 }
 
 /**
