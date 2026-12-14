@@ -82,3 +82,10 @@ function wri_microsites_update_10405(): void {
 function wri_microsites_update_10406() {
   \Drupal::service('distro_helper.updates')->installConfig('core.entity_view_display.node.microsite.landing_page_cta', 'wri_microsites', 'install');
 }
+
+/**
+ * Add the display used when featuring this type in a term hero.
+ */
+function wri_microsites_update_10407() {
+  \Drupal::service('distro_helper.updates')->installConfig('core.entity_view_display.node.microsite.hero_featured', 'wri_microsites', 'install');
+}

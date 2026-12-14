@@ -72,10 +72,13 @@ function wri_looking_terms_block_content_view_alter(array &$build, EntityInterfa
     // not once actually rendered, so the output must be rendered (not just
     // previewed) before outputIsEmpty() reflects the attachment's content.
     $output = $view->preview($item->display_id, $arguments);
-    \Drupal::service('renderer')->renderPlain($output);
-
-    $cacheability->addCacheableDependency(CacheableMetadata::createFromRenderArray($view->element ?? []));
-    $is_empty = $view->display_handler->outputIsEmpty();
+    // NULL when an argument fails validation, e.g. a [current-page:...] token
+    // resolving empty during Layout Builder AJAX requests.
+    if (is_array($output)) {
+      \Drupal::service('renderer')->renderPlain($output);
+      $cacheability->addCacheableDependency(CacheableMetadata::createFromRenderArray($view->element ?? []));
+      $is_empty = $view->display_handler->outputIsEmpty();
+    }
   }
 
   if ($is_empty) {
