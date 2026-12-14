@@ -9,8 +9,9 @@
  * - ds_content: content region
  */
 #}
+{% set has_image = content.image.field_main_image[0] or content.image.field_media[0] or default_image %}
 <div class="{{ content["#node"].type.target_id }}{{ content["#taxonomy_term"].type.target_id }}">
-  <div {{ attributes.addClass('ds-1col', 'clearfix', 'card') }}>
+  <div {{ attributes.addClass('ds-1col', 'clearfix', 'card', has_image ? '' : 'no-image') }}>
     {{ title_suffix.contextual_links }}
     {% if content %}
       <div class="card-image">
