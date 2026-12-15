@@ -7,6 +7,7 @@
 
 use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
 use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Entity\FieldableEntityInterface;
 use Drupal\Core\Language\LanguageInterface;
 use Drupal\Core\Link;
 use Drupal\Core\Render\BubbleableMetadata;
@@ -210,7 +211,9 @@ function wri_common_tokens($type, $tokens, array $data, array $options, Bubbleab
   if ($type == 'wri_tokens') {
     foreach ($tokens as $name => $original) {
       if ($name == 'resources_anchor') {
-        $anchor = \Drupal::config('wri_taxonomy.settings')->get('resources_anchor') ?: 'resources';
+        $config = \Drupal::config('wri_taxonomy.settings');
+        $bubbleable_metadata->addCacheableDependency($config);
+        $anchor = $config->get('resources_anchor') ?: 'resources';
         $replacements[$original] = Markup::create('#' . $anchor);
       }
     }
@@ -253,6 +256,8 @@ function wri_common_tokens($type, $tokens, array $data, array $options, Bubbleab
             break;
 
           case 'topic_and_sub_topic_links_list':
+            wri_common_add_reference_dependencies($node, ['field_primary_topic', 'field_tags'], $bubbleable_metadata);
+            $bubbleable_metadata->addCacheableDependency(\Drupal::config('wri_node.settings'));
             $terms = wri_common_get_node_topics($node, FALSE);
             // If the node has a topic whose Landing page points to a value in
             // Project, filter that out.
@@ -271,7 +276,9 @@ function wri_common_tokens($type, $tokens, array $data, array $options, Bubbleab
             }
 
             if (empty($terms)) {
-              $replacements[$original] = \Drupal::config('system.site')->get('name');
+              $site_config = \Drupal::config('system.site');
+              $bubbleable_metadata->addCacheableDependency($site_config);
+              $replacements[$original] = $site_config->get('name');
             }
             else {
               $replacements[$original] = _wri_common_format_list($terms);
@@ -279,11 +286,17 @@ function wri_common_tokens($type, $tokens, array $data, array $options, Bubbleab
             break;
 
           case 'sub_topic_links_list':
+            wri_common_add_reference_dependencies($node, ['field_tags'], $bubbleable_metadata);
+            $bubbleable_metadata->addCacheableDependency(\Drupal::config('wri_node.settings'));
             $terms = wri_common_get_node_topics($node, TRUE);
             $replacements[$original] = _wri_common_format_list($terms);
             break;
 
           case 'child_topic_links_list':
+            wri_common_add_reference_dependencies($node, ['field_primary_topic'], $bubbleable_metadata);
+            $bubbleable_metadata->addCacheableDependency(\Drupal::config('wri_node.settings'));
+            // Children come from loadTree(), so new or moved terms only show up via the list tag.
+            $bubbleable_metadata->addCacheTags(['taxonomy_term_list']);
             $terms = wri_common_get_node_topic_children($node);
             $replacements[$original] = _wri_common_format_list($terms);
             break;
@@ -293,11 +306,14 @@ function wri_common_tokens($type, $tokens, array $data, array $options, Bubbleab
 
             // Load the config override only if it exists.
             $override = \Drupal::languageManager()->getLanguageConfigOverride($langcode, 'wri_node.settings');
+            $bubbleable_metadata->addCacheableDependency($override);
             $org_name = $override->get('narrative_taxonomy_org_name');
 
             // Fall back to default config if override is not set.
             if (empty($org_name)) {
-              $org_name = \Drupal::config('wri_node.settings')->get('narrative_taxonomy_org_name');
+              $config = \Drupal::config('wri_node.settings');
+              $bubbleable_metadata->addCacheableDependency($config);
+              $org_name = $config->get('narrative_taxonomy_org_name');
             }
 
             // Final fallback to hardcoded default.
@@ -321,6 +337,8 @@ function wri_common_tokens($type, $tokens, array $data, array $options, Bubbleab
             break;
 
           case 'projects_links':
+            wri_common_add_reference_dependencies($node, ['field_projects'], $bubbleable_metadata);
+            $bubbleable_metadata->addCacheableDependency(\Drupal::config('wri_node.settings'));
             if ($node->hasField('field_projects') && ($projects = $node->get('field_projects')->referencedEntities())) {
               $published_projects = [];
               foreach ($projects as $project) {
@@ -335,14 +353,18 @@ function wri_common_tokens($type, $tokens, array $data, array $options, Bubbleab
 
           case 'projects_links_within':
             // Get the projects_links value using tokens.
-            $phrase = \Drupal::config('wri_node.settings')->get('within_phrase');
-            $replaced = \Drupal::token()->replace('[node:projects_links]', ['node' => $node], ['clear' => TRUE]);
+            $config = \Drupal::config('wri_node.settings');
+            $bubbleable_metadata->addCacheableDependency($config);
+            $phrase = $config->get('within_phrase');
+            $replaced = \Drupal::token()->replace('[node:projects_links]', ['node' => $node], ['clear' => TRUE], $bubbleable_metadata);
             if ($replaced) {
               $replacements[$original] = Markup::create((str_replace('[node:projects_links_within]', $replaced, $phrase) . ' '));
             }
             break;
 
           case 'primary_contact_links':
+            wri_common_add_reference_dependencies($node, ['field_primary_contacts', 'field_projects'], $bubbleable_metadata);
+            $bubbleable_metadata->addCacheableDependency(\Drupal::config('wri_node.settings'));
             if ($node->hasField('field_primary_contacts') && ($contact_items = $node->get('field_primary_contacts')) && !$contact_items->isEmpty()) {
               $contact_item = $contact_items->first()->entity;
               if ($contact_item) {
@@ -383,6 +405,7 @@ function wri_common_tokens($type, $tokens, array $data, array $options, Bubbleab
             break;
 
           case 'term_parent_or_self':
+            wri_common_add_reference_dependencies($term, ['parent'], $bubbleable_metadata);
             if ($term->parent->target_id == '0') {
               $replacements[$original] = $term->getName() ?? '';
             }
@@ -396,6 +419,7 @@ function wri_common_tokens($type, $tokens, array $data, array $options, Bubbleab
             break;
 
           case 'term_parent_or_self_url':
+            wri_common_add_reference_dependencies($term, ['parent'], $bubbleable_metadata);
             if ($term->parent->target_id == '0') {
               $replacements[$original] = $term->toUrl(NULL, ['absolute' => TRUE])->toString() ?? '';
             }
@@ -409,6 +433,28 @@ function wri_common_tokens($type, $tokens, array $data, array $options, Bubbleab
     }
   }
   return $replacements;
+}
+
+/**
+ * Adds every entity referenced by the given fields as a cache dependency.
+ *
+ * Includes unpublished references, since publishing one changes the output.
+ *
+ * @param \Drupal\Core\Entity\FieldableEntityInterface $entity
+ *   The entity holding the reference fields.
+ * @param string[] $field_names
+ *   Entity reference field names; missing fields are skipped.
+ * @param \Drupal\Core\Render\BubbleableMetadata $bubbleable_metadata
+ *   The metadata to add the dependencies to.
+ */
+function wri_common_add_reference_dependencies(FieldableEntityInterface $entity, array $field_names, BubbleableMetadata $bubbleable_metadata): void {
+  foreach ($field_names as $field_name) {
+    if ($entity->hasField($field_name)) {
+      foreach ($entity->get($field_name)->referencedEntities() as $referenced) {
+        $bubbleable_metadata->addCacheableDependency($referenced);
+      }
+    }
+  }
 }
 
 /**
