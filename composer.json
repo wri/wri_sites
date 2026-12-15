@@ -82,6 +82,9 @@
             "drupal/rest_api_authentication": {
                 "MISSING_AUTHORIZATION_HEADER on batch https://www.drupal.org/project/rest_api_authentication/issues/3517729": "https://www.drupal.org/files/issues/2026-09-24/rest_api_authentication-3517729-5.patch"
             },
+            "drupal/simple_recaptcha": {
+                "reCAPTCHA v3 fails on AJAX forms after the first on a page: https://www.drupal.org/project/simple_recaptcha/issues/3197243": "https://git.drupalcode.org/project/simple_recaptcha/-/merge_requests/29.diff"
+            },
             "drupal/smart_date": {
                 "SmartDateNormalizer breaks per-property timestamp denormalization, dates import as 1 via Entity Share https://www.drupal.org/project/smart_date/issues/3544983": "https://git.drupalcode.org/project/smart_date/-/merge_requests/184.diff"
             },
