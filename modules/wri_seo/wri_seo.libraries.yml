@@ -3,5 +3,5 @@ wri-seo:
   js:
     js/wri_seo.js: {}
   dependencies:
-    - jquery_once/jquery
+    - core/jquery
     - core/drupalSettings
