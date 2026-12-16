@@ -295,7 +295,8 @@ function wri_common_tokens($type, $tokens, array $data, array $options, Bubbleab
           case 'child_topic_links_list':
             wri_common_add_reference_dependencies($node, ['field_primary_topic'], $bubbleable_metadata);
             $bubbleable_metadata->addCacheableDependency(\Drupal::config('wri_node.settings'));
-            // Children come from loadTree(), so new or moved terms only show up via the list tag.
+            // Children come from loadTree(), so new or moved terms only show
+            // up via the list tag.
             $bubbleable_metadata->addCacheTags(['taxonomy_term_list']);
             $terms = wri_common_get_node_topic_children($node);
             $replacements[$original] = _wri_common_format_list($terms);
