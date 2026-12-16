@@ -21,6 +21,15 @@
                 "Background colour of UI widgets get overridden on Ajax load. https://www.drupal.org/project/drupal/issues/3383631":
                 "https://git.drupalcode.org/project/claro/-/merge_requests/9.diff"
             },
+            "drupal/ckeditor5_template": {
+                "Add core/ckeditor5 to the template library https://www.drupal.org/project/ckeditor5_template/issues/3645818": "https://git.drupalcode.org/project/ckeditor5_template/-/merge_requests/20.diff"
+            },
+            "drupal/ckeditor_accordion": {
+                "Depend on core/ckeditor5 instead of the removed ckeditor5/ckeditor5 library": "https://www.drupal.org/files/issues/2026-12-16/ckeditor_accordion-core-ckeditor5-dependency.patch"
+            },
+            "drupal/editor_advanced_link": {
+                "Depend on core/ckeditor5 instead of the removed ckeditor5/ckeditor5 libraries": "https://git.drupalcode.org/-/project/20814/uploads/76c4b3e21792b257cc230bc485cf2048/editor_advanced_link-core-ckeditor5-dependency.patch"
+            },
             "drupal/core": {
                 "Dynamic Views Arguments via Tokens https://www.drupal.org/project/drupal/issues/1699378": "https://git.drupalcode.org/project/drupal/-/merge_requests/9935.diff",
                 "Hyphens and forward slashes (-/) break Views contextual filters https://www.drupal.org/node/672606": "https://www.drupal.org/files/issues/2026-11-11/core--views-contextual-filters-hyphens-slashes--672606-d11-89.patch",
