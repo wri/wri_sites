@@ -10,7 +10,7 @@
     <h3><a href="https://github.com/wri/WRIN/issues/631">Style blocks to be featured in Topic page heroes #631</a></h3>
     <ul>
       <li>Look at <a href="/topics/freshwater">/topics/freshwater</a>. The "Food, Land &amp; Water" program page shows in the hero, styled as a program card.</li>
-      <li>Look at <a href="/topics/climate-finance-economics">/topics/climate-finance-economics</a>. The "Paying for Paris" microsite shows in the hero and is styled like the other featured cards.</li>
+      <li>Look at <a href="/topics/climate-finance-economics">/topics/climate-finance-economics</a>. The "Paying for Paris" microsite shows in the hero and is styled like the other featured cards. If you edit its Summary, that shows instead of the two links: What is Climate Finance? Explore Policies</li>
       <li>Edit a topic page and feature an international office page, such as <a href="/africa/rwanda">/africa/rwanda</a>, in the hero. It shows with the office card style.</li>
       <li>Make sure Publications and Custom Pages can also be added to a term, and that they look good.</li>
       <li>Look at <a href="/regions/africa">/regions/africa</a>, or edit a topic page and feature an external link such as africa.wri.org. It shows with the office card style and an arrow showing that the link goes to another site.</li>
@@ -100,8 +100,6 @@
       <li>Edit a topic, such as <a href="/topics/freshwater">/topics/freshwater</a>, and make sure it has a Main Image. Save it.</li>
       <li>View the page source. The <code>og:image</code>, <code>twitter:image</code> and <code>image_src</code> tags use the Main Image, and <code>og:image:alt</code> matches its alt text.</li>
       <li>The <code>og:title</code> and <code>twitter:title</code> tags show the topic name, and <code>og:description</code> shows its description.</li>
-      <li>Optional: paste the page URL into a social share preview tool, such as LinkedIn Post Inspector, on a public environment. The preview shows the Main Image.</li>
-      <li>On a topic with no Main Image, the page still loads and has no broken image tags.</li>
       <li>On the homepage, each topic in the "What We Do" section shows its Main Image (see #636).</li>
     </ul>
   </li>
@@ -124,9 +122,9 @@
     </ul>
   </li>
   <li>
-    <h3><a href="https://github.com/wri/wriflagship/issues/1455">Remove dependency on rest_authenticator module wriflagship#1455</a></h3>
+    <h3><a href="https://github.com/wri/wriflagship/issues/1455">Remove dependency on rest_authenticator module wriflagship#1455 (Flagship only)</a></h3>
     <ul>
-      <li>Developer QA has been done. After the deploy, go to <a href="/api/reader/node/24?_format=json">/api/reader/node/24?_format=json</a> and check that it returns JSON.</li>
+      <li>Go to <a href="/api/reader/node/24?_format=json">/api/reader/node/24?_format=json</a> and check that it returns JSON.</li>
       <li>Pulls from the Hub to Flagship and from Flagship to Africa still work with Entity Share.</li>
     </ul>
   </li>

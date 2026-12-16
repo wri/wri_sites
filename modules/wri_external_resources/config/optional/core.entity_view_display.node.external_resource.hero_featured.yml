@@ -106,7 +106,7 @@ content:
     label: hidden
     settings:
       class: 'button small offsite'
-      link_text: 'Visit site'
+      link_text: ''
       screenreader_text: ', opens external site'
       tag: ''
     third_party_settings:

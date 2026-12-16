@@ -48,3 +48,10 @@ function wri_io_content_update_dependencies() {
 function wri_io_content_update_9303() {
   \Drupal::service('distro_helper.updates')->installConfig('core.entity_view_display.node.international_office.hero_featured', 'wri_io_content', 'install');
 }
+
+/**
+ * Require link text on the international office link when a URL is entered.
+ */
+function wri_io_content_update_9304() {
+  \Drupal::service('distro_helper.updates')->updateConfig('field.field.node.international_office.field_io_link', ['settings#title'], 'wri_io_content');
+}
