@@ -59,6 +59,7 @@ function wri_taxonomy_2026_modules_installed($modules, $is_syncing) {
  */
 function wri_taxonomy_2026_allow_hero_bundles() {
   $node_types = \Drupal::entityTypeManager()->getStorage('node_type')->loadMultiple([
+    'custom_page',
     'external_resource',
     'international_office',
     'microsite',
