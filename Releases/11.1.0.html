@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Release 11.1.0 Testing Instructions</title>
+</head>
+<body>
+<ul>
+  <li>
+    <h3><a href="https://github.com/wri/WRIN/issues/631">Style blocks to be featured in Topic page heroes #631</a></h3>
+    <ul>
+      <li>Look at <a href="/topics/freshwater">/topics/freshwater</a>. The "Food, Land &amp; Water" program page shows in the hero, styled as a program card.</li>
+      <li>Look at <a href="/topics/climate-finance-economics">/topics/climate-finance-economics</a>. The "Paying for Paris" microsite shows in the hero and is styled like the other featured cards.</li>
+      <li>Edit a topic page and feature an international office page, such as <a href="/africa/rwanda">/africa/rwanda</a>, in the hero. It shows with the office card style.</li>
+      <li>Look at <a href="/regions/africa">/regions/africa</a>, or edit a topic page and feature an external link such as africa.wri.org. It shows with the office card style and an arrow showing that the link goes to another site.</li>
+      <li>Feature each of these in a topic page hero and check that each one matches its design in the ticket:
+        <ul>
+          <li>An event</li>
+          <li>A resource with a photo</li>
+          <li>A resource with no photo, such as a press release</li>
+          <li>A program or center</li>
+        </ul>
+      </li>
+      <li>For a featured item that has a Summary, the card shows the Summary text, not the longer intro. Articles are the exception and keep their usual text.</li>
+      <li>Check the hero on mobile, tablet and desktop.</li>
+    </ul>
+  </li>
+  <li>
+    <h3><a href="https://github.com/wri/WRIN/issues/632">Topic pages webform button size #632</a></h3>
+    <ul>
+      <li>Look at <a href="/topics/climate-resilient-cities">/topics/climate-resilient-cities</a>. The webform button and the "Watch the Video" button are both small buttons and are the same size.</li>
+    </ul>
+  </li>
+  <li>
+    <h3><a href="https://github.com/wri/WRIN/issues/633">Bug adding webform block to Topic page #633</a></h3>
+    <ul>
+      <li>Open Layout Builder on a topic page, such as <a href="/topics/climate-resilient-cities">/topics/climate-resilient-cities</a>, and add a webform block. No error appears, the block saves, and the form shows on the front end.</li>
+    </ul>
+  </li>
+  <li>
+    <h3><a href="https://github.com/wri/wri_sites/issues/761">Term pages Featured Hero display bug. wri_sites#761</a></h3>
+    <ul>
+      <li>In the hero of a topic or tag page, feature a resource that has no image. None of its text is cut off on mobile, tablet or desktop.</li>
+      <li>Feature a resource that has an image. It still looks correct.</li>
+    </ul>
+  </li>
+  <li>
+    <h3><a href="https://github.com/wri/WRIN/issues/628">Link to Experts is not translated on Program pages #628 (IOs only)</a></h3>
+    <ul>
+      <li>On the Spanish site, go to the Clima &amp; Energía program page (<a href="https://es.wri.org/clima-y-energia">es.wri.org/clima-y-energia</a> on production) and click "View all experts &amp; staff". The link stays on the Spanish site rather than going to the English /about/experts-staff/topic/… URL, and the page loads with experts listed.</li>
+      <li>Do the same on one other translated program page.</li>
+    </ul>
+  </li>
+  <li>
+    <h3><a href="https://github.com/wri/wri-indonesia/issues/116">Add translations for topic pages. wri-indonesia#116 (IOs only)</a></h3>
+    <ul>
+      <li>On WRI Indonesia, go to <a href="/id/our-work/topics/climate">/id/our-work/topics/climate</a>. These headings and links are shown in Indonesian:
+        <ul>
+          <li>"Featured Resources"</li>
+          <li>"Events"</li>
+          <li>"Related Projects &amp; Initiatives"</li>
+          <li>"View all Projects and Initiatives"</li>
+          <li>"X Resources"</li>
+          <li>"Explore our full Resource Library"</li>
+        </ul>
+      </li>
+      <li>Check a topic page in a non-English language on at least one other multilingual site. The same strings are translated.</li>
+    </ul>
+  </li>
+  <li>
+    <h3><a href="https://github.com/wri/WRIN/issues/607">Hub: Make Produced By work on the Hub #607 (Hub only)</a></h3>
+    <ul>
+      <li>On the Hub, there is a Program content type. Programs pulled from Flagship show up there.</li>
+      <li>On the Hub, edit an event and set "Produced by" to a program. The "Produced by" callout shows on the event page and looks the same as on Flagship.</li>
+      <li>On a translated version of the event, the callout shows in that language.</li>
+    </ul>
+  </li>
+  <li>
+    <h3><a href="https://github.com/wri/WRIN/issues/634">Improve load time of JSON:API requests #634 (Flagship only)</a></h3>
+    <ul>
+      <li>Create a test user with the role "entity_share_user".</li>
+      <li>Visit <a href="/jsonapi/node/publication">/jsonapi/node/publication</a> and log in as that user. The first time it will load slowly, but the second time it should load quickly.</li>
+      <li>Edit the first publication in the list -- updating its title, then run the cron job to warm up the jsonapi cache at <a href="admin/config/system/cron/jobs">admin/config/system/cron/jobs</a> (it's called "Warm JSON:API caches for Entity Share channels").</li>
+      <li>Visit <a href="/jsonapi/node/publication">/jsonapi/node/publication</a> and log in as that user (if it asks). The first time you visit it, it should load quickly, and your changed title should be there.</li>
+    </ul>
+  </li>
+  <li>
+    <h3><a href="https://github.com/wri/WRIN/issues/636">Taxonomy 2026: Set homepage program links to link to Topics instead. #636</a></h3>
+    <ul>
+      <li>On the homepage (<a href="/">/</a>), the "What We Do" section lists the top-level Topics instead of programs.</li>
+      <li>Click each item. It goes to that topic's page, and none of the links are broken.</li>
+      <li>Each item still has an image. Check this on an international office site too.</li>
+      <li>Check the section on mobile, tablet and desktop.</li>
+    </ul>
+  </li>
+  <li>
+    <h3><a href="https://github.com/wri/wri_sites/issues/349">Platform performance enhancement wri_sites#349</a></h3>
+    <ul>
+      <li>On an Insights article, such as <a href="/insights/trump-climate-action-setbacks-opportunities-us">/insights/trump-climate-action-setbacks-opportunities-us</a>, the share buttons still work, including copying the link and its confirmation message.</li>
+      <li>The main image at the top of an Insights article appears right away, without waiting for you to scroll.</li>
+      <li>The site logo in the header looks correct, and the page doesn't jump while it loads, on mobile, tablet and desktop. Check both the color and white versions, for example on a page with a dark hero.</li>
+      <li>Upload a new image and check that it still shows on the page and in its image styles (cards, heroes).</li>
+      <li>Fonts still load correctly across the site.</li>
+      <li>Optional: run Lighthouse in Chrome on the homepage and an Insights article, and compare the Performance score with production.</li>
+    </ul>
+  </li>
+  <li>
+    <h3><a href="https://github.com/wri/WRIN/issues/611">a11y Audit and Priority Fixes #611</a></h3>
+    <ul>
+      <li>Each page has one H1, and the headings below it go in order without skipping levels (H2, then H3). Check the homepage, a topic page, an Insights article and a publication. A browser extension such as WAVE or HeadingsMap shows the heading outline.</li>
+      <li>Retest the items in the sub-tickets fixed in this release (for example WRIN#589 and WRIN#613), following the steps in each.</li>
+    </ul>
+  </li>
+  <li>
+    <h3><a href="https://github.com/wri/wriflagship/issues/1455">Remove dependency on rest_authenticator module wriflagship#1455</a></h3>
+    <ul>
+      <li>Developer QA has been done. After the deploy, go to <a href="/api/reader/node/24?_format=json">/api/reader/node/24?_format=json</a> and check that it returns JSON.</li>
+      <li>Pulls from the Hub to Flagship and from Flagship to Africa still work with Entity Share.</li>
+    </ul>
+  </li>
+  <li>
+    <h3><a href="https://github.com/wri/wriflagship/issues/1471">PHP warning on paying for paris wriflagship#1471</a></h3>
+    <ul>
+      <li>Go to <a href="/initiatives/land-accelerator/land-accelerator-mentors">/initiatives/land-accelerator/land-accelerator-mentors</a>.</li>
+      <li>Then open <a href="/admin/reports/dblog">/admin/reports/dblog</a>. There is no "Attempt to read property "target_id" on null in wri_paying_for_paris_preprocess_html()" warning.</li>
+    </ul>
+  </li>
+</ul>
+</body>
+</html>
