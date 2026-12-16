@@ -248,31 +248,6 @@ display:
         - 'user.node_grants:view'
         - user.permissions
       tags: {  }
-  centers_block:
-    display_plugin: block
-    id: centers_block
-    display_title: Centers
-    position: 2
-    display_options:
-      display_extenders: {  }
-      display_description: ''
-      title: Centers
-      defaults:
-        title: false
-        css_class: false
-        footer: false
-      block_description: Centers
-      css_class: center-items
-      footer: {  }
-    cache_metadata:
-      max-age: -1
-      contexts:
-        - 'languages:language_content'
-        - 'languages:language_interface'
-        - url
-        - 'user.node_grants:view'
-        - user.permissions
-      tags: {  }
   programs_block:
     display_plugin: block
     id: programs_block

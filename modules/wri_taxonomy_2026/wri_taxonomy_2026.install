@@ -134,6 +134,52 @@ function wri_taxonomy_2026_update_11008() {
 }
 
 /**
+ * Copy each term's landing page image to the term if it has none.
+ */
+function wri_taxonomy_2026_update_11009(&$sandbox) {
+  $storage = \Drupal::entityTypeManager()->getStorage('taxonomy_term');
+  if (!isset($sandbox['ids'])) {
+    $sandbox['ids'] = array_values($storage->getQuery()
+      ->accessCheck(FALSE)
+      ->condition('vid', ['tags', 'regions', 'topics_and_subtopics'], 'IN')
+      ->exists('field_landing_page')
+      ->notExists('field_main_image')
+      ->execute());
+    $sandbox['total'] = count($sandbox['ids']);
+    $sandbox['updated'] = 0;
+  }
+
+  foreach ($storage->loadMultiple(array_splice($sandbox['ids'], 0, 25)) as $term) {
+    $changed = FALSE;
+    foreach ($term->getTranslationLanguages() as $langcode => $language) {
+      $translation = $term->getTranslation($langcode);
+      $page = $translation->field_landing_page->entity;
+      if (!$translation->field_main_image->isEmpty() || !$page || !$page->hasField('field_main_image')) {
+        continue;
+      }
+      if ($page->hasTranslation($langcode)) {
+        $page = $page->getTranslation($langcode);
+      }
+      if (!$page->field_main_image->isEmpty()) {
+        $translation->set('field_main_image', $page->field_main_image->target_id);
+        $changed = TRUE;
+      }
+    }
+    if ($changed) {
+      $term->setNewRevision();
+      $term->setRevisionLogMessage('Copied the main image from the landing page.');
+      $term->save();
+      $sandbox['updated']++;
+    }
+  }
+
+  $sandbox['#finished'] = $sandbox['total'] ? 1 - count($sandbox['ids']) / $sandbox['total'] : 1;
+  if ($sandbox['#finished'] >= 1) {
+    return t('Copied landing page images to @count terms.', ['@count' => $sandbox['updated']]);
+  }
+}
+
+/**
  * Creates the "Featured" term in the featured vocabulary if it is missing.
  */
 function _wri_taxonomy_2026_ensure_featured_term() {
