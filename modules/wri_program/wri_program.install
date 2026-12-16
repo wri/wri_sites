@@ -162,17 +162,3 @@ function wri_program_update_10408() {
 function wri_program_update_10409() {
   \Drupal::service('distro_helper.updates')->installConfig('core.entity_view_display.node.program_center.hero_featured', 'wri_program', 'install');
 }
-
-/**
- * Remove the "Other Topics" centers display from the programs view.
- */
-function wri_program_update_10410() {
-  $view = \Drupal::entityTypeManager()->getStorage('view')->load('programs_centers');
-  $displays = $view?->get('display') ?? [];
-  if (!isset($displays['centers_block'])) {
-    return;
-  }
-  unset($displays['centers_block']);
-  $view->set('display', $displays)->save();
-  \Drupal::service('distro_helper.updates')->exportConfig('views.view.programs_centers');
-}

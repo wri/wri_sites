@@ -22,6 +22,7 @@ class WrinTopicsBlock extends BlockBase {
   public function defaultConfiguration() {
     return [
       'topic_intro_text' => $this->t('Intro Text'),
+      'hide_centers' => $this->t('Hide Centers'),
     ];
   }
 
@@ -35,6 +36,11 @@ class WrinTopicsBlock extends BlockBase {
       '#title'  => $this->t('Intro Text'),
       '#default_value' => $default_values['topic_intro_text'] ?? '',
     ];
+    $form['hide_centers'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Hide Centers'),
+      '#default_value' => $default_values['hide_centers'] ?? '',
+    ];
     return $form;
   }
 
@@ -43,6 +49,7 @@ class WrinTopicsBlock extends BlockBase {
    */
   public function blockSubmit($form, FormStateInterface $form_state) {
     $this->configuration['topic_intro_text'] = $form_state->getValue('topic_intro_text');
+    $this->configuration['hide_centers'] = $form_state->getValue('hide_centers');
     unset($this->configuration['component_context']);
   }
 
@@ -55,6 +62,7 @@ class WrinTopicsBlock extends BlockBase {
     $build['content'] = [
       '#theme' => 'wri_topics_block',
       '#topic_intro_text' => $values['topic_intro_text'],
+      '#hide_centers' => $values['hide_centers'] ?? FALSE,
     ];
     return $build;
   }

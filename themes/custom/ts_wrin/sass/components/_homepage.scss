@@ -257,7 +257,11 @@
 .program-center-wrapper {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
+  // Gaps match the old space-between spacing, but short rows sit left.
+  column-gap: 4%;
+  @include mq($lg) {
+    column-gap: calc((100% - 4 * 23.3%) / 3);
+  }
   & > .views-row {
     flex: 0 1 48%;
     margin-bottom: 24px;
@@ -267,7 +271,8 @@
       margin-bottom: 32px;
     }
   }
-  & > .views-row > a {
+  & > .views-row > a,
+  & > .views-row.centers-block > h3 {
     @include font(var(--font-family-heading-condensed), "bold", "normal");
     @include font-line-height(20, 24);
     & {
@@ -291,7 +296,8 @@
       height: 46px;
     }
   }
-  & > .views-row > a:after {
+  & > .views-row > a:after,
+  & > .views-row.centers-block > h3:after {
     background: transparent url("../img/svgs/arrow-gold-sm.svg") no-repeat
       center center / cover;
     color: var(--color-gold-500);
@@ -312,6 +318,33 @@
     object-fit: cover;
     object-position: center;
     width: 100%;
+  }
+}
+
+.centers-block {
+  background-color: var(--color-gold-500);
+  box-sizing: border-box;
+  padding-left: 17px;
+  padding-top: 13.5%;
+  position: relative;
+  @include mq($lg) {
+    padding-top: 7%;
+    padding-bottom: 2%;
+  }
+  a {
+    @include font(var(--font-family-heading-condensed), "bold", "normal");
+    @include font-line-height(15, 27);
+    & {
+      text-decoration: none;
+      text-transform: uppercase;
+    }
+    @include text-underline(transparent, var(--color-neutral-900));
+    & {
+      background-position: left 94%;
+    }
+  }
+  h3 {
+    margin: 0;
   }
 }
 

@@ -13,6 +13,7 @@ function wri_topics_theme() {
     'wri_topics_block' => [
       'variables' => [
         'topic_intro_text' => '',
+        'hide_centers' => '',
       ],
     ],
   ];

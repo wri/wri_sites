@@ -4,5 +4,8 @@
   {% endif %}
   <div class="program-center-wrapper">
     {{ drupal_view('programs_centers', 'programs_block') }}
+    {% if hide_centers == 0 %}
+      {{ drupal_view('programs_centers', 'centers_block') }}
+    {% endif %}
   </div>
 </div>
