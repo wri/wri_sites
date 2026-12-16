@@ -95,6 +95,17 @@
     </ul>
   </li>
   <li>
+    <h3><a href="https://github.com/wri/WRIN/issues/637">Topic pages - have "main image" pull into preview image / meta tag image fields #637</a></h3>
+    <ul>
+      <li>Edit a topic, such as <a href="/topics/freshwater">/topics/freshwater</a>, and make sure it has a Main Image. Save it.</li>
+      <li>View the page source. The <code>og:image</code>, <code>twitter:image</code> and <code>image_src</code> tags use the Main Image, and <code>og:image:alt</code> matches its alt text.</li>
+      <li>The <code>og:title</code> and <code>twitter:title</code> tags show the topic name, and <code>og:description</code> shows its description.</li>
+      <li>Optional: paste the page URL into a social share preview tool, such as LinkedIn Post Inspector, on a public environment. The preview shows the Main Image.</li>
+      <li>On a topic with no Main Image, the page still loads and has no broken image tags.</li>
+      <li>On the homepage, each topic in the "What We Do" section shows its Main Image (see #636).</li>
+    </ul>
+  </li>
+  <li>
     <h3><a href="https://github.com/wri/wri_sites/issues/349">Platform performance enhancement wri_sites#349</a></h3>
     <ul>
       <li>On an Insights article, such as <a href="/insights/trump-climate-action-setbacks-opportunities-us">/insights/trump-climate-action-setbacks-opportunities-us</a>, the share buttons still work, including copying the link and its confirmation message.</li>
