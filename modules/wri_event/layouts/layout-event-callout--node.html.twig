@@ -9,21 +9,28 @@
  * - ds_content: content region
  */
 #}
-<div class="event-callout">
+{% set is_hero = content["#view_mode"] == 'hero_featured' %}
+<div class="event-callout{{ is_hero ? ' event-callout--hero' }}">
   <div class="event-wrapper">
     {% if content.hero %}
       <div class="align-middle mb-2">
       {# See ts_wrin_preprocess_layout in ts_wrin.theme #}
       {% set type = is_webinar ? 'Webinar'|t : 'Event'|t %}
-      {% if content["#view_mode"] == 'hero_featured' %}
-        <img src="/profiles/contrib/wri_sites/themes/custom/ts_wrin/img/svgs/calendar.svg" height="20" width="20" class="inline-block align-middle w-5 h-4">
+      {% if is_hero %}
+        <img alt="" src="/profiles/contrib/wri_sites/themes/custom/ts_wrin/img/svgs/calendar.svg" height="20" width="20" class="inline-block align-middle w-5 h-4">
       {% endif %}
       {% if content.is_past %}
         <span class="utility-sm font-bold uppercase has-blue-color">
           {{ 'Past @type'|t({'@type': type}) }}
         </span> -
         <span class="time-wrapper utility-sm uppercase">
-          {{ content.hero.field_date_time }}
+          {% set date_item = content['#node'].field_date_time %}
+          {% if is_hero and date_item.value %}
+            {# The hero shows the time below, so lead with the date. #}
+            {{ date_item.value|format_date('custom', 'F j, Y', date_item.timezone ?: null) }}
+          {% else %}
+            {{ content.hero.field_date_time }}
+          {% endif %}
         </span>
       {% else %}
         <span class="utility-sm font-bold uppercase has-blue-color">{{ 'Upcoming @type'|t({'@type': type}) }}</span> -
@@ -37,11 +44,12 @@
       <div class="primary-topic topic-tag">{{ content.hero.field_primary_topic }}</div>
       {{ content.hero.node_title }}
       {% set node = content['#node'] ?? null %}
-      {% if node and node.field_intro is not empty %}
+      {# The hero card design leaves the description out. #}
+      {% if node and not is_hero and node.field_intro is not empty %}
         <div class="utility-base info-text">
           {{ node.field_intro.value|striptags|trim }}
         </div>
-      {% elseif node and node.body.summary is not empty %}
+      {% elseif node and not is_hero and node.body.summary is not empty %}
         <div class="utility-base info-text">
           {{ node.body.summary|striptags|trim }}
         </div>
@@ -65,7 +73,7 @@
     {% endif %}
     <div class="buttons">
       {% if content.is_past %}
-        <a href="{{ url }}" class="button small">{{ "Watch the Video"|t }}</a>
+        <a href="{{ url }}" class="button small{{ is_hero ? ' arrow' }}">{{ "Watch the Video"|t }}</a>
       {% else %}
         {{ content.buttons }}
       {% endif %}

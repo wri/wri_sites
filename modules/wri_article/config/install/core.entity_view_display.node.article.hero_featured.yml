@@ -30,21 +30,20 @@ dependencies:
     - field.field.node.article.field_tags
     - field.field.node.article.field_type
     - field.field.node.article.layout_builder__layout
-    - image.style.363x245
+    - image.style.463x330
     - node.type.article
   module:
     - ds
     - hierarchical_term_formatter
     - layout_builder
     - media
-    - user
 third_party_settings:
   layout_builder:
     enabled: false
     allow_custom: false
   ds:
     layout:
-      id: layout_card
+      id: layout_hero_featured
       library: null
       disable_css: false
       entity_classes: all_classes
@@ -52,92 +51,63 @@ third_party_settings:
         label: ''
     regions:
       image:
-        - node_title
         - field_main_image
+      tag:
+        - field_primary_topic
+      title:
+        - node_title
       intro:
         - dek_summary_fallback
       content_type:
         - field_type
       date:
         - node_post_date
-      tag:
-        - field_primary_topic
+      button:
+        - node_link
     fields:
-      dek_summary_fallback:
-        plugin_id: dek_summary_fallback
-        weight: 0
-        label: hidden
-        formatter: default
-        ft:
-          id: expert
-          settings:
-            lb: ''
-            lbw: false
-            lbw-el: ''
-            lbw-cl: ''
-            lbw-at: ''
-            lb-col: false
-            ow: false
-            ow-el: ''
-            ow-cl: ''
-            ow-at: ''
-            ow-def-at: false
-            ow-def-cl: false
-            fis: false
-            fis-el: ''
-            fis-cl: ''
-            fis-at: ''
-            fis-def-at: false
-            fi: true
-            fi-el: div
-            fi-cl: body-base
-            fi-at: ''
-            fi-def-at: false
-            prefix: ''
-            suffix: ''
-      node_post_date:
-        plugin_id: node_post_date
-        weight: 0
-        label: hidden
-        formatter: ds_post_date_short_day
-        ft:
-          id: expert
-          settings:
-            lb: ''
-            lbw: false
-            lbw-el: ''
-            lbw-cl: ''
-            lbw-at: ''
-            lb-col: false
-            ow: false
-            ow-el: ''
-            ow-cl: ''
-            ow-at: ''
-            ow-def-at: false
-            ow-def-cl: false
-            fis: false
-            fis-el: ''
-            fis-cl: ''
-            fis-at: ''
-            fis-def-at: false
-            fi: false
-            fi-el: ''
-            fi-cl: ''
-            fi-at: ''
-            fi-def-at: false
-            prefix: ''
-            suffix: ''
       node_title:
         plugin_id: node_title
-        weight: 0
+        weight: 3
         label: hidden
         formatter: default
         settings:
           link: true
           'link class': ''
           link_target: ''
-          wrapper: div
-          class: 'block label mb-4 hocus-text-underline'
+          wrapper: ''
+          class: ''
+        ft:
+          id: reset
+          settings:
+            lb: ''
+      dek_summary_fallback:
+        plugin_id: dek_summary_fallback
+        weight: 4
+        label: hidden
+        formatter: default
+        ft:
+          id: reset
+          settings:
+            lb: ''
+      node_post_date:
+        plugin_id: node_post_date
+        weight: 5
+        label: hidden
+        formatter: ds_post_date_short_day
+        ft:
+          id: reset
+          settings:
+            lb: ''
+      node_link:
+        plugin_id: node_link
+        weight: 6
+        label: hidden
+        formatter: default
+        settings:
+          'link text': 'Read more'
+          'link class': 'button small arrow'
+          wrapper: ''
+          class: ''
         ft:
           id: reset
           settings:
@@ -152,7 +122,7 @@ content:
     label: hidden
     settings:
       image_link: ''
-      image_style: 363x245
+      image_style: 463x330
       image_loading:
         attribute: lazy
     third_party_settings:
@@ -161,15 +131,20 @@ content:
           id: reset
           settings:
             lb: ''
-    weight: 102
+    weight: 0
     region: image
   field_primary_topic:
     type: entity_reference_label
     label: hidden
     settings:
       link: true
-    third_party_settings: {  }
-    weight: 107
+    third_party_settings:
+      ds:
+        ft:
+          id: reset
+          settings:
+            lb: ''
+    weight: 1
     region: tag
   field_type:
     type: hierarchical_term_formatter
@@ -186,7 +161,7 @@ content:
           id: reset
           settings:
             lb: ''
-    weight: 0
+    weight: 2
     region: content_type
 hidden:
   addtoany: true

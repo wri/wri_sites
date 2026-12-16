@@ -317,3 +317,32 @@ single_file_component_layout:wri_page_main_content:
   icon_map:
     - [content]
   default_region: content
+
+layout_hero_featured:
+  label: 'Hero featured'
+  path: layouts
+  template: layout--hero-featured
+  category: 'WRI Custom'
+  default_region: title
+  icon_map:
+    - [image]
+    - [tag]
+    - [title]
+    - [intro]
+    - [content_type, date]
+    - [button]
+  regions:
+    image:
+      label: Image
+    tag:
+      label: Tag
+    title:
+      label: Title
+    intro:
+      label: Intro
+    content_type:
+      label: Content type
+    date:
+      label: Date
+    button:
+      label: Button

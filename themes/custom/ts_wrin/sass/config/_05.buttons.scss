@@ -195,6 +195,17 @@ input[type="submit"].black {
   }
 }
 
+// Arrow button
+.button.arrow::after {
+  background: url(../img/svgs/arrow-thin.svg) no-repeat center / contain;
+  content: "";
+  display: inline-block;
+  height: 14px;
+  margin-left: 10px;
+  vertical-align: -2px;
+  width: 14px;
+}
+
 // Download button
 .wp-block-button.download a,
 .button.download {

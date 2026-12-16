@@ -1,0 +1,50 @@
+{#
+/**
+ * @file
+ * Card shown in a taxonomy term's hero ("Featured in the Hero").
+ *
+ * Regions: image, tag, title, intro, content_type, date, button.
+ */
+#}
+{% set image = content.image|render %}
+{% set tag = content.tag|render %}
+{% set intro = content.intro|render %}
+{% set content_type = content.content_type|render %}
+{% set date = content.date|render %}
+{% set button = content.button|render %}
+{% set has_image = image|striptags('<img>')|trim is not empty %}
+<div {{ attributes.addClass('hero-featured', content['#node'].bundle, has_image ? 'has-image' : 'no-image') }}>
+  {{ title_suffix.contextual_links }}
+  {% if has_image %}
+    <div class="hero-featured__image">{{ image }}</div>
+  {% endif %}
+  <div class="hero-featured__text">
+    {% if tag|striptags|trim %}
+      <div class="hero-featured__tag topic-tag">{{ tag }}</div>
+    {% endif %}
+    {% if content.title %}
+      <h2 class="hero-featured__title">{{ content.title }}</h2>
+    {% endif %}
+    {% if intro|striptags|trim %}
+      <div class="hero-featured__intro">{{ intro }}</div>
+    {% endif %}
+    {% if content_type|striptags|trim or date|striptags|trim %}
+      <div class="hero-featured__meta">
+        {% if content_type|striptags|trim %}
+          <span class="content-type-region bundle">{{ content_type }}</span>
+        {% endif %}
+        {% if date|striptags|trim %}
+          <span class="date-region date">{{ date }}</span>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+  <div class="hero-featured__footer">
+    {% if button|striptags|trim %}
+      {{ button }}
+    {% elseif content['#node'] %}
+      {# Fallback for nodes missing the link field the display uses. #}
+      <a href="{{ path('entity.node.canonical', {'node': content['#node'].id}) }}" class="button small arrow">{{ 'Read more'|t }}</a>
+    {% endif %}
+  </div>
+</div>

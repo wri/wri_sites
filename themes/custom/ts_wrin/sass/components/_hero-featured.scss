@@ -1,0 +1,139 @@
+// Card featured in a taxonomy term's hero, and the event callout in that spot.
+.hero-featured,
+.event-callout--hero {
+  border-top: 4px solid var(--color-gold-500);
+  padding-top: var(--spacer-6);
+}
+
+.hero-featured {
+  &__image img {
+    aspect-ratio: 2 / 1;
+    display: block;
+    height: auto;
+    object-fit: cover;
+    width: 100%;
+  }
+
+  // The text box notches into the bottom of the image.
+  &.has-image &__text {
+    background-color: var(--color-white);
+    margin-top: calc(var(--spacer-11) * -1);
+    padding-top: var(--spacer-6);
+    position: relative;
+  }
+
+  &__text {
+    margin-right: 10%;
+  }
+
+  &__tag {
+    margin-bottom: var(--spacer-3);
+
+    // Multi-value fields (like an office's regions) show only the first.
+    a:not(:first-of-type) {
+      display: none;
+    }
+  }
+
+  &__title {
+    @include font(var(--font-family-heading-condensed), "bold");
+    @include font-line-height(28, 32);
+    & {
+      margin: 0 0 var(--spacer-5);
+    }
+
+    @include mq($lg) {
+      @include font-line-height(32, 36);
+    }
+
+    a {
+      color: var(--color-neutral-900);
+      text-decoration: none;
+
+      @include hocus {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  &__intro {
+    @include font(var(--font-family-heading-condensed), "regular");
+    @include font-line-height(17, 25);
+    & {
+      margin-bottom: var(--spacer-5);
+    }
+
+    p {
+      margin: 0;
+    }
+
+    // Some intros embed their own CTA; the card supplies one.
+    .button {
+      display: none;
+    }
+  }
+
+  &__meta {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacer-4);
+
+    .bundle {
+      @include font-line-height(14, 18);
+      & {
+        padding: 6px 10px;
+      }
+    }
+
+    .date {
+      @include font-line-height(13, 16);
+      & {
+        color: var(--color-neutral-800);
+        letter-spacing: 0.5px;
+      }
+    }
+  }
+}
+
+// A rule that runs up to the button.
+.hero-featured__footer,
+.event-callout--hero .image-wrapper {
+  align-items: center;
+  display: flex;
+  gap: var(--spacer-4);
+  margin-top: var(--spacer-6);
+
+  &::before {
+    border-top: 2px solid var(--color-neutral-200);
+    content: "";
+    flex: 1;
+  }
+
+  .button {
+    flex-shrink: 0;
+  }
+}
+
+.event-callout--hero {
+  .event-wrapper .time-wrapper {
+    font-weight: 400;
+    margin-bottom: 0;
+  }
+
+  .utility-xl {
+    @include font-line-height(28, 34);
+    & {
+      font-weight: 300;
+      margin: var(--spacer-3) 0;
+    }
+
+    @include mq($lg) {
+      @include font-line-height(32, 40);
+    }
+  }
+
+  .buttons {
+    margin: 0;
+  }
+}

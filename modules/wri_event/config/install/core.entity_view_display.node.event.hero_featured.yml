@@ -87,7 +87,7 @@ third_party_settings:
           link: true
           'link class': ''
           link_target: ''
-          wrapper: div
+          wrapper: h2
           class: 'utility-xl mb-4'
         ft:
           id: reset

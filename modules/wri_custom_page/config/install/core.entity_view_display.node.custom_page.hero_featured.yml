@@ -1,0 +1,109 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - core.entity_view_mode.node.hero_featured
+    - field.field.node.custom_page.body
+    - field.field.node.custom_page.field_main_image
+    - field.field.node.custom_page.field_metatags
+    - field.field.node.custom_page.field_projects
+    - field.field.node.custom_page.layout_builder__layout
+    - image.style.463x330
+    - node.type.custom_page
+  module:
+    - ds
+    - layout_builder
+    - media
+third_party_settings:
+  ds:
+    layout:
+      id: layout_hero_featured
+      library: null
+      disable_css: false
+      entity_classes: all_classes
+      settings:
+        label: ''
+    regions:
+      image:
+        - field_main_image
+      title:
+        - node_title
+      intro:
+        - summary_dek_fallback
+      button:
+        - node_link
+    fields:
+      node_title:
+        plugin_id: node_title
+        weight: 1
+        label: hidden
+        formatter: default
+        settings:
+          link: true
+          'link class': ''
+          link_target: ''
+          wrapper: ''
+          class: ''
+        ft:
+          id: reset
+          settings:
+            lb: ''
+      summary_dek_fallback:
+        plugin_id: summary_dek_fallback
+        weight: 2
+        label: hidden
+        formatter: default
+        ft:
+          id: reset
+          settings:
+            lb: ''
+      node_link:
+        plugin_id: node_link
+        weight: 3
+        label: hidden
+        formatter: default
+        settings:
+          'link text': 'Read more'
+          'link class': 'button small arrow'
+          wrapper: ''
+          class: ''
+        ft:
+          id: reset
+          settings:
+            lb: ''
+  layout_builder:
+    enabled: false
+    allow_custom: false
+id: node.custom_page.hero_featured
+targetEntityType: node
+bundle: custom_page
+mode: hero_featured
+content:
+  field_main_image:
+    type: media_thumbnail
+    label: hidden
+    settings:
+      image_link: ''
+      image_style: 463x330
+      image_loading:
+        attribute: lazy
+    third_party_settings:
+      ds:
+        ft:
+          id: reset
+          settings:
+            lb: ''
+    weight: 0
+    region: image
+hidden:
+  addtoany: true
+  addtocal: true
+  body: true
+  content_moderation_control: true
+  field_metatags: true
+  field_projects: true
+  langcode: true
+  layout_builder__layout: true
+  links: true
+  search_api_excerpt: true
+  wri_social_sharing_block: true

@@ -18,6 +18,7 @@ config_devel:
     - core.entity_view_display.node.custom_page.card.yml
     - core.entity_view_display.node.custom_page.default.yml
     - core.entity_view_display.node.custom_page.full.yml
+    - core.entity_view_display.node.custom_page.hero_featured.yml
     - core.entity_view_display.node.custom_page.impact.yml
     - core.entity_view_display.node.custom_page.main_content.yml
     - core.entity_view_display.node.custom_page.search_results.yml

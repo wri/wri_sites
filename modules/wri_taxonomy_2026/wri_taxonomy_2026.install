@@ -76,6 +76,34 @@ function wri_taxonomy_2026_update_11006() {
 }
 
 /**
+ * Restyle hero-featured cards and add a Custom Page hero card.
+ */
+function wri_taxonomy_2026_update_11007() {
+  $updates = \Drupal::service('distro_helper.updates');
+  $displays = [
+    'article' => ['wri_article', 'install'],
+    'custom_page' => ['wri_custom_page', 'install'],
+    'data' => ['wri_data', 'install'],
+    'external_resource' => ['wri_external_resources', 'optional'],
+    'international_office' => ['wri_io_content', 'install'],
+    'microsite' => ['wri_microsites', 'install'],
+    'program_center' => ['wri_program', 'install'],
+    'project_detail' => ['wri_project', 'install'],
+    'publication' => ['wri_publication', 'install'],
+  ];
+  $module_handler = \Drupal::moduleHandler();
+  foreach ($displays as $bundle => [$module, $directory]) {
+    if ($module_handler->moduleExists($module) && \Drupal::entityTypeManager()->getStorage('node_type')->load($bundle)) {
+      $updates->installConfig("core.entity_view_display.node.$bundle.hero_featured", $module, $directory, TRUE);
+    }
+  }
+  $updates->updateConfig('core.entity_view_display.node.event.hero_featured', [
+    'third_party_settings#ds#fields#node_title#settings#wrapper',
+  ], 'wri_event');
+  wri_taxonomy_2026_allow_hero_bundles();
+}
+
+/**
  * Creates the "Featured" term in the featured vocabulary if it is missing.
  */
 function _wri_taxonomy_2026_ensure_featured_term() {

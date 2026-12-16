@@ -29,7 +29,7 @@ dependencies:
 third_party_settings:
   ds:
     layout:
-      id: layout_card
+      id: layout_hero_featured
       library: null
       disable_css: false
       entity_classes: all_classes
@@ -37,67 +37,48 @@ third_party_settings:
         label: ''
     regions:
       image:
-        - node_title
         - field_main_image
+      tag:
+        - field_primary_topic
+      title:
+        - node_title
       intro:
-        - dek_summary_fallback
+        - summary_dek_fallback
+      button:
         - node_link
     fields:
-      dek_summary_fallback:
-        plugin_id: dek_summary_fallback
-        weight: 0
-        label: hidden
-        formatter: default
-        ft:
-          id: expert
-          settings:
-            lb: ''
-            lbw: false
-            lbw-el: ''
-            lbw-cl: ''
-            lbw-at: ''
-            lb-col: false
-            ow: false
-            ow-el: ''
-            ow-cl: ''
-            ow-at: ''
-            ow-def-at: false
-            ow-def-cl: false
-            fis: false
-            fis-el: ''
-            fis-cl: ''
-            fis-at: ''
-            fis-def-at: false
-            fi: true
-            fi-el: div
-            fi-cl: body-base
-            fi-at: ''
-            fi-def-at: false
-            prefix: ''
-            suffix: ''
       node_title:
         plugin_id: node_title
-        weight: 0
+        weight: 2
         label: hidden
         formatter: default
         settings:
           link: true
           'link class': ''
           link_target: ''
-          wrapper: div
-          class: 'block label mb-4 hocus-text-underline'
+          wrapper: ''
+          class: ''
+        ft:
+          id: reset
+          settings:
+            lb: ''
+      summary_dek_fallback:
+        plugin_id: summary_dek_fallback
+        weight: 3
+        label: hidden
+        formatter: default
         ft:
           id: reset
           settings:
             lb: ''
       node_link:
         plugin_id: node_link
-        weight: 2
+        weight: 4
         label: hidden
         formatter: default
         settings:
-          'link text': 'Visit Program'
-          'link class': 'button small white'
+          'link text': 'Visit program'
+          'link class': 'button small arrow'
           wrapper: ''
           class: ''
         ft:
@@ -126,8 +107,21 @@ content:
           id: reset
           settings:
             lb: ''
-    weight: 1
+    weight: 0
     region: image
+  field_primary_topic:
+    type: entity_reference_label
+    label: hidden
+    settings:
+      link: true
+    third_party_settings:
+      ds:
+        ft:
+          id: reset
+          settings:
+            lb: ''
+    weight: 1
+    region: tag
 hidden:
   addtoany: true
   addtocal: true
@@ -142,7 +136,6 @@ hidden:
   field_metatag: true
   field_narrative_taxonomy: true
   field_primary_contacts: true
-  field_primary_topic: true
   field_show_more_link: true
   field_social_sharing_links: true
   field_twitter_account: true

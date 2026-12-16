@@ -33,14 +33,13 @@ dependencies:
     - element_class_formatter
     - layout_builder
     - media
-    - user
 third_party_settings:
   layout_builder:
     enabled: false
     allow_custom: false
   ds:
     layout:
-      id: layout_card
+      id: layout_hero_featured
       library: null
       disable_css: false
       entity_classes: all_classes
@@ -48,72 +47,36 @@ third_party_settings:
         label: ''
     regions:
       image:
-        - node_title
         - field_main_image
-      intro:
-        - dek_summary_fallback
-        - field_platform_link
-        - node_link
-      subtext:
+      tag:
         - field_primary_topic
+      title:
+        - node_title
+      intro:
+        - summary_dek_fallback
+      button:
+        - field_platform_link
     fields:
-      dek_summary_fallback:
-        plugin_id: dek_summary_fallback
-        weight: 0
-        label: hidden
-        formatter: default
-        ft:
-          id: expert
-          settings:
-            lb: ''
-            lbw: false
-            lbw-el: ''
-            lbw-cl: ''
-            lbw-at: ''
-            lb-col: false
-            ow: false
-            ow-el: ''
-            ow-cl: ''
-            ow-at: ''
-            ow-def-at: false
-            ow-def-cl: false
-            fis: false
-            fis-el: ''
-            fis-cl: ''
-            fis-at: ''
-            fis-def-at: false
-            fi: true
-            fi-el: div
-            fi-cl: body-base
-            fi-at: ''
-            fi-def-at: false
-            prefix: ''
-            suffix: ''
-      node_link:
-        plugin_id: node_link
-        weight: 2
-        label: hidden
-        formatter: default
-        settings:
-          'link text': 'Visit Project'
-          'link class': 'button small white'
-          wrapper: ''
-          class: ''
-        ft:
-          id: reset
-          settings:
-            lb: ''
       node_title:
         plugin_id: node_title
-        weight: 0
+        weight: 3
         label: hidden
         formatter: default
         settings:
           link: true
           'link class': ''
           link_target: ''
-          wrapper: div
-          class: 'block label mb-4 hocus-text-underline'
+          wrapper: ''
+          class: ''
+        ft:
+          id: reset
+          settings:
+            lb: ''
+      summary_dek_fallback:
+        plugin_id: summary_dek_fallback
+        weight: 4
+        label: hidden
+        formatter: default
         ft:
           id: reset
           settings:
@@ -137,24 +100,8 @@ content:
           id: reset
           settings:
             lb: ''
-    weight: 1
+    weight: 0
     region: image
-  field_platform_link:
-    type: link_ally_class
-    label: hidden
-    settings:
-      class: 'button small'
-      link_text: 'Launch Platform'
-      screenreader_text: 'Launch Platform'
-      tag: ''
-    third_party_settings:
-      ds:
-        ft:
-          id: reset
-          settings:
-            lb: ''
-    weight: 1
-    region: intro
   field_primary_topic:
     type: entity_reference_label
     label: hidden
@@ -163,34 +110,27 @@ content:
     third_party_settings:
       ds:
         ft:
-          id: expert
+          id: reset
           settings:
             lb: ''
-            lbw: false
-            lbw-el: ''
-            lbw-cl: ''
-            lbw-at: ''
-            lb-col: false
-            ow: false
-            ow-el: ''
-            ow-cl: ''
-            ow-at: ''
-            ow-def-at: false
-            ow-def-cl: false
-            fis: false
-            fis-el: ''
-            fis-cl: ''
-            fis-at: ''
-            fis-def-at: false
-            fi: true
-            fi-el: span
-            fi-cl: 'small label'
-            fi-at: ''
-            fi-def-at: false
-            prefix: ''
-            suffix: ''
-    weight: 0
-    region: subtext
+    weight: 1
+    region: tag
+  field_platform_link:
+    type: link_ally_class
+    label: hidden
+    settings:
+      class: 'button small'
+      link_text: 'Launch Platform'
+      screenreader_text: ''
+      tag: ''
+    third_party_settings:
+      ds:
+        ft:
+          id: reset
+          settings:
+            lb: ''
+    weight: 2
+    region: button
 hidden:
   addtoany: true
   addtocal: true
