@@ -7,6 +7,7 @@ dependencies:
     - node.type.event
     - node.type.program_center
     - node.type.project_detail
+    - node.type.publication
     - taxonomy.vocabulary.regions
 id: taxonomy_term.regions.field_featured_in_the_hero
 field_name: field_featured_in_the_hero
@@ -27,6 +28,7 @@ settings:
       event: event
       program_center: program_center
       project_detail: project_detail
+      publication: publication
     sort:
       field: _none
       direction: ASC
