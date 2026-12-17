@@ -23,6 +23,7 @@ class WrinTopicsBlock extends BlockBase {
     return [
       'topic_intro_text' => $this->t('Intro Text'),
       'hide_centers' => $this->t('Hide Centers'),
+      'list_type' => 'programs',
     ];
   }
 
@@ -35,6 +36,15 @@ class WrinTopicsBlock extends BlockBase {
       '#type'   => 'textarea',
       '#title'  => $this->t('Intro Text'),
       '#default_value' => $default_values['topic_intro_text'] ?? '',
+    ];
+    $form['list_type'] = [
+      '#type' => 'radios',
+      '#title' => $this->t('List'),
+      '#options' => [
+        'programs' => $this->t('Programs'),
+        'topics' => $this->t('Top-level topics'),
+      ],
+      '#default_value' => $default_values['list_type'] ?? 'programs',
     ];
     $form['hide_centers'] = [
       '#type' => 'checkbox',
@@ -50,6 +60,7 @@ class WrinTopicsBlock extends BlockBase {
   public function blockSubmit($form, FormStateInterface $form_state) {
     $this->configuration['topic_intro_text'] = $form_state->getValue('topic_intro_text');
     $this->configuration['hide_centers'] = $form_state->getValue('hide_centers');
+    $this->configuration['list_type'] = $form_state->getValue('list_type');
     unset($this->configuration['component_context']);
   }
 
@@ -63,6 +74,7 @@ class WrinTopicsBlock extends BlockBase {
       '#theme' => 'wri_topics_block',
       '#topic_intro_text' => $values['topic_intro_text'],
       '#hide_centers' => $values['hide_centers'] ?? FALSE,
+      '#list_type' => $values['list_type'] ?? 'programs',
     ];
     return $build;
   }

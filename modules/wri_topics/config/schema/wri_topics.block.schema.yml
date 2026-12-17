@@ -8,3 +8,6 @@ block.settings.single_file_component_block:wri_topics_block:
     hide_centers:
       type: boolean
       label: 'Hide Centers'
+    list_type:
+      type: string
+      label: 'List'

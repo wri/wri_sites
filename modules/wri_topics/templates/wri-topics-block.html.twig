@@ -3,7 +3,11 @@
     <div class="intro margin-bottom-md">{{ topic_intro_text }}</div>
   {% endif %}
   <div class="program-center-wrapper">
-    {{ drupal_view('programs_centers', 'programs_block') }}
+    {% if list_type == 'topics' %}
+      {{ drupal_view('what_we_do_topics', 'topics_block') }}
+    {% else %}
+      {{ drupal_view('programs_centers', 'programs_block') }}
+    {% endif %}
     {% if hide_centers == 0 %}
       {{ drupal_view('programs_centers', 'centers_block') }}
     {% endif %}

@@ -16,6 +16,7 @@ function wri_topics_theme() {
       'variables' => [
         'topic_intro_text' => '',
         'hide_centers' => '',
+        'list_type' => 'programs',
       ],
     ],
   ];
@@ -26,13 +27,14 @@ function wri_topics_theme() {
  */
 function wri_topics_preprocess_views_view_field(&$variables) {
   $view = $variables['view'];
-  if ($view->id() !== 'programs_centers' || $view->current_display !== 'programs_block' || $variables['field']->field !== 'name') {
+  if ($view->id() !== 'what_we_do_topics' || $variables['field']->field !== 'name') {
     return;
   }
   // With canonical URLs off, terms have no canonical link template, so Views'
   // "link to entity" does nothing. toUrl() gives the term page or landing page.
   $term = $variables['field']->getEntity($variables['row']);
   if ($term) {
+    $term = \Drupal::service('entity.repository')->getTranslationFromContext($term);
     $variables['output'] = Link::fromTextAndUrl($term->label(), $term->toUrl())->toRenderable();
   }
 }

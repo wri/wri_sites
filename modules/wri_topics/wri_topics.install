@@ -1,0 +1,13 @@
+<?php
+
+/**
+ * @file
+ * Install and update functions for wri_topics.
+ */
+
+/**
+ * Add the What We Do topics view, used by the block's "Top-level topics" list.
+ */
+function wri_topics_update_10001() {
+  \Drupal::service('distro_helper.updates')->installConfig('views.view.what_we_do_topics', 'wri_topics', 'install');
+}
