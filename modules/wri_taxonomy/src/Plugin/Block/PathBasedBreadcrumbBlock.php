@@ -8,12 +8,15 @@ use Drupal\Core\Block\BlockBase;
 use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Controller\TitleResolverInterface;
 use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Entity\EntityRepositoryInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Link;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\Url;
 use Drupal\system\PathBasedBreadcrumbBuilder;
+use Drupal\taxonomy\TermInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
@@ -46,6 +49,8 @@ final class PathBasedBreadcrumbBlock extends BlockBase implements ContainerFacto
     protected RouteMatchInterface $routeMatch,
     protected TitleResolverInterface $titleResolver,
     protected RequestStack $requestStack,
+    protected EntityTypeManagerInterface $entityTypeManager,
+    protected EntityRepositoryInterface $entityRepository,
   ) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
   }
@@ -62,6 +67,8 @@ final class PathBasedBreadcrumbBlock extends BlockBase implements ContainerFacto
       $container->get('current_route_match'),
       $container->get('title_resolver'),
       $container->get('request_stack'),
+      $container->get('entity_type.manager'),
+      $container->get('entity.repository'),
     );
   }
 
@@ -130,6 +137,25 @@ final class PathBasedBreadcrumbBlock extends BlockBase implements ContainerFacto
     }
 
     $cacheability = CacheableMetadata::createFromObject($breadcrumb)->addCacheContexts(['route']);
+
+    // Term aliases are flat (/topics/child), so add parent terms the path
+    // doesn't already supply.
+    $term = $this->routeMatch->getParameter('taxonomy_term');
+    if ($term instanceof TermInterface) {
+      $existing = array_map(fn(Link $link) => $link->getUrl()->toString(), $links);
+      $ancestors = array_reverse($this->entityTypeManager->getStorage('taxonomy_term')->loadAllParents($term->id()));
+      foreach ($ancestors as $ancestor) {
+        if ($ancestor->id() === $term->id()) {
+          continue;
+        }
+        $ancestor = $this->entityRepository->getTranslationFromContext($ancestor);
+        $cacheability->addCacheableDependency($ancestor)->addCacheContexts(['languages:language_content']);
+        $url = $ancestor->toUrl();
+        if ($ancestor->access('view') && !in_array($url->toString(), $existing, TRUE)) {
+          $links[] = Link::fromTextAndUrl($ancestor->label(), $url);
+        }
+      }
+    }
 
     // Append the current page's title, unlinked.
     $request = $this->requestStack->getCurrentRequest();
