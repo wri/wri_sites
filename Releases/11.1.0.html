@@ -135,6 +135,16 @@
       <li>Then open <a href="/admin/reports/dblog">/admin/reports/dblog</a>. There is no "Attempt to read property "target_id" on null in wri_paying_for_paris_preprocess_html()" warning.</li>
     </ul>
   </li>
+  <li>
+    <h3><a href="https://github.com/wri/WRIN/issues/641">Add parent breadcrumbs to Topic pages #641</a></h3>
+    <ul>
+      <li>Look at <a href="/topics/climate-resilient-cities">/topics/climate-resilient-cities</a>. The breadcrumb reads "All Topics › Cities › Climate-Resilient Cities", and "Cities" links to the Cities topic page.</li>
+      <li>Look at <a href="/regions/rwanda">/regions/rwanda</a>. The breadcrumb reads "All Regions › Africa › Rwanda", and "Africa" links to the Africa region page.</li>
+      <li>Look at a top-level topic, such as <a href="/topics/cities">/topics/cities</a>. The breadcrumb reads "All Topics › Cities", with no extra parent.</li>
+      <li>No parent appears twice in any breadcrumb.</li>
+      <li>On a multilingual site, view a translated subtopic or subregion. The parent's name in the breadcrumb is in the same language as the page, and its link stays in that language.</li>
+    </ul>
+  </li>
 </ul>
 </body>
 </html>
