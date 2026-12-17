@@ -2,7 +2,7 @@ uuid: 3f5f5f2e-6b8f-4e1a-9f0a-2c8b7e6f4a1d
 status: true
 dependencies:
   config:
-    - core.entity_view_mode.node.hero_featured
+    - core.entity_view_mode.node.event_listing
     - node.type.event
     - taxonomy.vocabulary.topics_and_subtopics
   module:
@@ -198,7 +198,7 @@ display:
         type: 'entity:node'
         options:
           relationship: none
-          view_mode: hero_featured
+          view_mode: event_listing
       query:
         type: views_query
         options:

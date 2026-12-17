@@ -327,3 +327,17 @@ function wri_event_update_10507() {
     'display#upcoming_featured_selected',
   ], 'wri_event', 'install');
 }
+
+/**
+ * Give Featured Events its own view mode, separate from the term hero.
+ */
+function wri_event_update_10508() {
+  $updates = \Drupal::service('distro_helper.updates');
+  $updates->installConfig('core.entity_view_mode.node.event_listing', 'wri_event', 'install');
+  $updates->installConfig('core.entity_view_display.node.event.event_listing', 'wri_event', 'install');
+  $updates->updateConfig('views.view.featured_events', [
+    'display#default#display_options#row',
+  ], 'wri_event', 'install');
+  // Re-save so dependencies point at the new view mode.
+  \Drupal\views\Entity\View::load('featured_events')?->save();
+}

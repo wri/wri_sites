@@ -10,13 +10,14 @@
  */
 #}
 {% set is_hero = content["#view_mode"] == 'hero_featured' %}
+{% set show_icon = is_hero or content["#view_mode"] == 'event_listing' %}
 <div class="event-callout{{ is_hero ? ' event-callout--hero' }}">
   <div class="event-wrapper">
     {% if content.hero %}
       <div class="align-middle mb-2">
       {# See ts_wrin_preprocess_layout in ts_wrin.theme #}
       {% set type = is_webinar ? 'Webinar'|t : 'Event'|t %}
-      {% if is_hero %}
+      {% if show_icon %}
         <img alt="" src="/profiles/contrib/wri_sites/themes/custom/ts_wrin/img/svgs/calendar.svg" height="20" width="20" class="inline-block align-middle w-5 h-4">
       {% endif %}
       {% if content.is_past %}

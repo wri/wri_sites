@@ -1,0 +1,9 @@
+status: true
+dependencies:
+  module:
+    - node
+id: node.event_listing
+label: 'Topic Event Listing'
+description: ''
+targetEntityType: node
+cache: true
