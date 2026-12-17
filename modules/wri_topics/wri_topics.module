@@ -5,6 +5,8 @@
  * Contains wri_topics.module.
  */
 
+use Drupal\Core\Link;
+
 /**
  * Implements hook_theme().
  */
@@ -17,4 +19,20 @@ function wri_topics_theme() {
       ],
     ],
   ];
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for views_view_field.
+ */
+function wri_topics_preprocess_views_view_field(&$variables) {
+  $view = $variables['view'];
+  if ($view->id() !== 'programs_centers' || $view->current_display !== 'programs_block' || $variables['field']->field !== 'name') {
+    return;
+  }
+  // With canonical URLs off, terms have no canonical link template, so Views'
+  // "link to entity" does nothing. toUrl() gives the term page or landing page.
+  $term = $variables['field']->getEntity($variables['row']);
+  if ($term) {
+    $variables['output'] = Link::fromTextAndUrl($term->label(), $term->toUrl())->toRenderable();
+  }
 }
