@@ -74,9 +74,16 @@
     {% endif %}
     <div class="buttons">
       {% if content.is_past %}
-        <a href="{{ url }}" class="button small{{ is_hero ? ' arrow' }}">{{ "Watch the Video"|t }}</a>
+        {% set has_recording = node and node.field_body_contains_recording.value %}
+        <a href="{{ url }}" class="button small{{ is_hero ? ' arrow' }}">{{ has_recording ? 'Watch the Video'|t : 'Learn more'|t }}</a>
       {% else %}
-        {{ content.buttons }}
+        {% set buttons = content.buttons|render %}
+        {% if buttons|striptags|trim %}
+          {{ buttons }}
+        {% elseif is_hero and url %}
+          {# No registration link or webinar, so link to the event itself. #}
+          <a href="{{ url }}" class="button small arrow">{{ 'Learn more'|t }}</a>
+        {% endif %}
       {% endif %}
     </div>
   </div>

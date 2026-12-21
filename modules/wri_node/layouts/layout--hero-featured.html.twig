@@ -44,7 +44,8 @@
       {{ button }}
     {% elseif content['#node'] %}
       {# Fallback for nodes missing the link field the display uses. #}
-      <a href="{{ path('entity.node.canonical', {'node': content['#node'].id}) }}" class="button small arrow">{{ 'Read more'|t }}</a>
+      {% set fallback_text = content['#node'].bundle == 'international_office' ? 'Learn more'|t : 'Read more'|t %}
+      <a href="{{ path('entity.node.canonical', {'node': content['#node'].id}) }}" class="button small arrow">{{ fallback_text }}</a>
     {% endif %}
   </div>
 </div>
