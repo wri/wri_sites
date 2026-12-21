@@ -190,6 +190,12 @@
   height: 100%;
 }
 
+/* The Intro field's formatter wraps it in .intro, whose global hero-sized
+   type would override the card's utility-base wrapper. */
+.cards-with-subterms-card .intro {
+  font: inherit;
+}
+
 .cards-with-subterms-card__rule {
   width: 100%;
 }

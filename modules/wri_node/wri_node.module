@@ -112,7 +112,8 @@ function wri_node_preprocess_layout__card(&$variables) {
 function wri_node_use_fallback_image(&$variables) {
   $variables['default_image'] = [];
   if (Drupal::config('wri_node.settings')->get('use_fallback_image')) {
-    $node = $variables['content']['#node'];
+    // Term cards (e.g. regions) use this layout too and have no #node.
+    $node = $variables['content']['#node'] ?? NULL;
     $topic = $node->field_primary_topic->target_id ?? FALSE;
     $image_url = '';
     $theme = 'image';
