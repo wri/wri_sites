@@ -118,11 +118,7 @@
   }
 
   .utility-xl {
-    @include font-line-height(24, 30);
-    & {
-      font-weight: 300;
-      margin: var(--spacer-3) 0;
-    }
+    margin: var(--spacer-3) 0;
   }
 
   .buttons {
