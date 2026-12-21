@@ -5,6 +5,8 @@
  * Event install hooks.
  */
 
+use Drupal\views\Entity\View;
+
 /**
  * Update the event display configs to remove blazy.
  */
@@ -339,5 +341,5 @@ function wri_event_update_10508() {
     'display#default#display_options#row',
   ], 'wri_event', 'install');
   // Re-save so dependencies point at the new view mode.
-  \Drupal\views\Entity\View::load('featured_events')?->save();
+  View::load('featured_events')?->save();
 }
