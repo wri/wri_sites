@@ -37,13 +37,9 @@
 
   &__title {
     @include font(var(--font-family-heading-condensed), "bold");
-    @include font-line-height(28, 32);
+    @include font-line-height(24, 30);
     & {
       margin: 0 0 var(--spacer-5);
-    }
-
-    @include mq($lg) {
-      @include font-line-height(32, 36);
     }
 
     a {
@@ -57,7 +53,7 @@
   }
 
   &__intro {
-    @include font(var(--font-family-heading-condensed), "regular");
+    @include font(var(--font-family-heading-condensed), "light");
     @include font-line-height(17, 25);
     & {
       margin-bottom: var(--spacer-5);
@@ -122,14 +118,10 @@
   }
 
   .utility-xl {
-    @include font-line-height(28, 34);
+    @include font-line-height(24, 30);
     & {
       font-weight: 300;
       margin: var(--spacer-3) 0;
-    }
-
-    @include mq($lg) {
-      @include font-line-height(32, 40);
     }
   }
 

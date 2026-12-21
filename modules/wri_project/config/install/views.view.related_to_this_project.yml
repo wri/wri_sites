@@ -276,14 +276,15 @@ display:
     position: 3
     display_options:
       arguments:
-        tid:
-          id: tid
-          table: taxonomy_index
-          field: tid
+        term_node_tid_depth:
+          id: term_node_tid_depth
+          table: node_field_data
+          field: term_node_tid_depth
           relationship: none
           group_type: group
           admin_label: ''
-          plugin_id: taxonomy_index_tid
+          entity_type: node
+          plugin_id: taxonomy_index_tid_depth
           default_action: 'not found'
           exception:
             value: all
@@ -309,9 +310,8 @@ display:
             fail: 'not found'
           validate_options: {  }
           break_phrase: false
-          add_table: false
-          require_value: false
-          reduce_duplicates: false
+          depth: 2
+          use_taxonomy_term_path: false
       style:
         type: entity_reference
         options:

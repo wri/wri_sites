@@ -59,6 +59,11 @@
   transform: rotate(180deg);
 }
 
+/* Beats the 18px .body-md utility on the same element. */
+.looking-terms .looking-terms-intro {
+  font-size: 14px;
+}
+
 .looking-terms-intro p {
   margin: 0 0 var(--spacer-7);
 
