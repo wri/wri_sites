@@ -63,7 +63,7 @@ third_party_settings:
         label: hidden
         formatter: default
         settings:
-          'link text': 'Read more'
+          'link text': 'Learn more'
           'link class': 'button small arrow'
           wrapper: ''
           class: ''

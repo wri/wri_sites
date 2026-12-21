@@ -89,3 +89,12 @@ function wri_microsites_update_10406() {
 function wri_microsites_update_10407() {
   \Drupal::service('distro_helper.updates')->installConfig('core.entity_view_display.node.microsite.hero_featured', 'wri_microsites', 'install');
 }
+
+/**
+ * Change the hero featured button text to "Learn more".
+ */
+function wri_microsites_update_10408() {
+  \Drupal::service('distro_helper.updates')->updateConfig('core.entity_view_display.node.microsite.hero_featured', [
+    'third_party_settings#ds#fields#node_link#settings',
+  ], 'wri_microsites', 'install');
+}
