@@ -143,3 +143,12 @@ function wri_project_update_10502() {
     'display#by_term',
   ], 'wri_project', 'install');
 }
+
+/**
+ * Allow resources tagged with a child term in Featured Resources (custom).
+ */
+function wri_project_update_10503() {
+  \Drupal::service('distro_helper.updates')->updateConfig('views.view.related_to_this_project', [
+    'display#by_term#display_options#arguments',
+  ], 'wri_project', 'install');
+}

@@ -56,3 +56,12 @@ function wri_custom_page_update_10403() {
   ], 'wri_custom_page', 'install');
   \Drupal::service('distro_helper.updates')->installConfig('field.field.node.custom_page.field_projects', 'wri_custom_page', 'install');
 }
+
+/**
+ * Change the hero featured button text to "Learn more".
+ */
+function wri_custom_page_update_10404() {
+  \Drupal::service('distro_helper.updates')->updateConfig('core.entity_view_display.node.custom_page.hero_featured', [
+    'third_party_settings#ds#fields#node_link#settings',
+  ], 'wri_custom_page', 'install');
+}
