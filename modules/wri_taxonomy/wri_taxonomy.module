@@ -315,14 +315,16 @@ function wri_taxonomy_inherited_field(EntityInterface $term, string $field_name)
  * ancestor's.
  */
 function wri_taxonomy_tokens_alter(array &$replacements, array $context, BubbleableMetadata $bubbleable_metadata) {
-  if ($context['type'] !== 'term' || empty($context['data']['term'])) {
+  // Metatag passes the term keyed by entity type ID, not token type.
+  $term = $context['data']['term'] ?? $context['data']['taxonomy_term'] ?? NULL;
+  if ($context['type'] !== 'term' || !$term) {
     return;
   }
   $tokens = array_filter($context['tokens'], fn($name) => str_starts_with($name, 'field_main_image'), ARRAY_FILTER_USE_KEY);
   if (!$tokens) {
     return;
   }
-  [$source, $cacheability] = wri_taxonomy_inherited_field($context['data']['term'], 'field_main_image');
+  [$source, $cacheability] = wri_taxonomy_inherited_field($term, 'field_main_image');
   $bubbleable_metadata->addCacheableDependency($cacheability);
   $tokens = array_filter($tokens, fn($original) => empty($replacements[$original]));
   if ($source && $tokens) {
