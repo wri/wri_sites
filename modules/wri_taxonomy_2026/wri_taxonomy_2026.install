@@ -230,15 +230,3 @@ function wri_taxonomy_2026_update_11010() {
     'content#field_main_image',
   ], 'wri_taxonomy_2026', 'install');
 }
-
-/**
- * Card images on Topics and Regions fall back to the parent term's image.
- */
-function wri_taxonomy_2026_update_11011() {
-  foreach (['topics_and_subtopics.cards_with_subterms', 'regions.card'] as $display) {
-    \Drupal::service('distro_helper.updates')->updateConfig('core.entity_view_display.taxonomy_term.' . $display, [
-      'dependencies#module',
-      'content#field_main_image',
-    ], 'wri_taxonomy_2026', 'install');
-  }
-}

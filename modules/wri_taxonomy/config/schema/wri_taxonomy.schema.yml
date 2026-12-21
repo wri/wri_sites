@@ -59,11 +59,3 @@ views.argument_default.wri_taxonomy_term_field_target_id:
     field_name:
       type: string
       label: 'Field name'
-
-field.formatter.settings.wri_ancestor_entity_view:
-  type: field.formatter.settings.entity_reference_entity_view
-  label: "Rendered entity, or parent term's, display format settings"
-
-field.formatter.settings.wri_ancestor_media_thumbnail:
-  type: field.formatter.settings.media_thumbnail
-  label: "Thumbnail, or parent term's, display format settings"

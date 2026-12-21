@@ -260,21 +260,11 @@ function wri_taxonomy_entity_extra_field_info() {
 /**
  * Implements hook_taxonomy_term_view().
  *
- * Adds cache tags for the ancestor-fallback formatters, and the 'Explore All'
- * link on the cards in:
+ * Used for the 'Explore All' link on the cards in:
  * - views.view.child_topics, "child_topics_block" display.
  * - views.view.tags_within_a_topic, "term_cards" display.
  */
 function wri_taxonomy_taxonomy_term_view(array &$build, EntityInterface $entity, EntityViewDisplayInterface $display, $view_mode) {
-  // Layouts drop empty fields before their cache tags bubble, so add the
-  // ancestors here too; then a card updates once an ancestor gets a value.
-  foreach ($display->getComponents() as $field_name => $component) {
-    if (str_starts_with($component['type'] ?? '', 'wri_ancestor_')) {
-      [, $cacheability] = wri_taxonomy_inherited_field($entity, $field_name);
-      $cacheability->merge(CacheableMetadata::createFromRenderArray($build))->applyTo($build);
-    }
-  }
-
   if (!$display->getComponent('explore_all_link')) {
     return;
   }
@@ -321,7 +311,8 @@ function wri_taxonomy_inherited_field(EntityInterface $term, string $field_name)
 /**
  * Implements hook_tokens_alter().
  *
- * Gives share-image metatags the same fallback as the card formatters.
+ * Share-image metatags on terms without a Main Image use the nearest
+ * ancestor's.
  */
 function wri_taxonomy_tokens_alter(array &$replacements, array $context, BubbleableMetadata $bubbleable_metadata) {
   if ($context['type'] !== 'term' || empty($context['data']['term'])) {

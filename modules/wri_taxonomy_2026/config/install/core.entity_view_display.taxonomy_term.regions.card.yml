@@ -21,7 +21,6 @@ dependencies:
     - ds
     - layout_builder
     - text
-    - wri_taxonomy
 third_party_settings:
   layout_builder:
     enabled: false
@@ -95,7 +94,7 @@ content:
     weight: 2
     region: intro
   field_main_image:
-    type: wri_ancestor_media_thumbnail
+    type: media_thumbnail
     label: hidden
     settings:
       image_link: ''

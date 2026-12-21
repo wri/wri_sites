@@ -20,7 +20,6 @@ dependencies:
   module:
     - element_class_formatter
     - wri_admin
-    - wri_taxonomy
 id: taxonomy_term.topics_and_subtopics.cards_with_subterms
 targetEntityType: taxonomy_term
 bundle: topics_and_subtopics
@@ -45,7 +44,7 @@ content:
     weight: 1
     region: content
   field_main_image:
-    type: wri_ancestor_entity_view
+    type: entity_reference_entity_view
     label: hidden
     settings:
       view_mode: card
