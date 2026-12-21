@@ -6,10 +6,12 @@
  */
 
 use Drupal\Core\Access\AccessResult;
+use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Field\FieldDefinitionInterface;
 use Drupal\Core\Field\FieldItemListInterface;
+use Drupal\Core\Render\BubbleableMetadata;
 use Drupal\Core\Render\Markup;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Url;
@@ -258,11 +260,21 @@ function wri_taxonomy_entity_extra_field_info() {
 /**
  * Implements hook_taxonomy_term_view().
  *
- * Used for the 'Explore All' link on the cards in:
+ * Adds cache tags for the ancestor-fallback formatters, and the 'Explore All'
+ * link on the cards in:
  * - views.view.child_topics, "child_topics_block" display.
  * - views.view.tags_within_a_topic, "term_cards" display.
  */
 function wri_taxonomy_taxonomy_term_view(array &$build, EntityInterface $entity, EntityViewDisplayInterface $display, $view_mode) {
+  // Layouts drop empty fields before their cache tags bubble, so add the
+  // ancestors here too; then a card updates once an ancestor gets a value.
+  foreach ($display->getComponents() as $field_name => $component) {
+    if (str_starts_with($component['type'] ?? '', 'wri_ancestor_')) {
+      [, $cacheability] = wri_taxonomy_inherited_field($entity, $field_name);
+      $cacheability->merge(CacheableMetadata::createFromRenderArray($build))->applyTo($build);
+    }
+  }
+
   if (!$display->getComponent('explore_all_link')) {
     return;
   }
@@ -275,4 +287,54 @@ function wri_taxonomy_taxonomy_term_view(array &$build, EntityInterface $entity,
     '#url' => Url::fromUserInput($entity->toUrl()->toString() . $anchor),
     '#attributes' => ['class' => ['explore-all-link', 'utility-base', 'font-bold', 'underline']],
   ];
+}
+
+/**
+ * Finds the nearest ancestor term with a value in a field the term lacks.
+ *
+ * @param \Drupal\Core\Entity\EntityInterface $term
+ *   The term.
+ * @param string $field_name
+ *   The field to inherit.
+ *
+ * @return array
+ *   The ancestor term, or NULL if none applies, and the cacheability of the
+ *   terms checked, so output updates when an ancestor's value changes.
+ */
+function wri_taxonomy_inherited_field(EntityInterface $term, string $field_name): array {
+  $cacheability = new CacheableMetadata();
+  if (!$term instanceof TermInterface || $term->isNew() || !$term->hasField($field_name) || !$term->get($field_name)->isEmpty()) {
+    return [NULL, $cacheability];
+  }
+  $ancestors = \Drupal::entityTypeManager()->getStorage('taxonomy_term')->loadAllParents($term->id());
+  // The first item is the term itself; the rest run nearest first.
+  unset($ancestors[$term->id()]);
+  foreach ($ancestors as $ancestor) {
+    $cacheability->addCacheableDependency($ancestor);
+    if ($ancestor->hasField($field_name) && !$ancestor->get($field_name)->isEmpty()) {
+      return [$ancestor, $cacheability];
+    }
+  }
+  return [NULL, $cacheability];
+}
+
+/**
+ * Implements hook_tokens_alter().
+ *
+ * Gives share-image metatags the same fallback as the card formatters.
+ */
+function wri_taxonomy_tokens_alter(array &$replacements, array $context, BubbleableMetadata $bubbleable_metadata) {
+  if ($context['type'] !== 'term' || empty($context['data']['term'])) {
+    return;
+  }
+  $tokens = array_filter($context['tokens'], fn($name) => str_starts_with($name, 'field_main_image'), ARRAY_FILTER_USE_KEY);
+  if (!$tokens) {
+    return;
+  }
+  [$source, $cacheability] = wri_taxonomy_inherited_field($context['data']['term'], 'field_main_image');
+  $bubbleable_metadata->addCacheableDependency($cacheability);
+  $tokens = array_filter($tokens, fn($original) => empty($replacements[$original]));
+  if ($source && $tokens) {
+    $replacements = \Drupal::token()->generate('term', $tokens, ['term' => $source], $context['options'], $bubbleable_metadata) + $replacements;
+  }
 }
