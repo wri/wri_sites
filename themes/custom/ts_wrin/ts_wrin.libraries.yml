@@ -35,6 +35,18 @@ key_takeaways:
   dependencies:
     - core/drupal
     - core/once
+    - ts_wrin/share_buttons
+
+# Loads AddToAny. Attach this wherever share buttons are rendered.
+share_buttons:
+  version: VERSION
+  css:
+    theme:
+      css/share-buttons.css: {}
+  js:
+    js/components/ts_share_buttons.js: {}
+  dependencies:
+    - addtoany/addtoany.front
 
 resource_type_facet_link:
   js:
