@@ -5,6 +5,10 @@
  * Contains wri_engagement.module.
  */
 
+use Drupal\Component\Utility\Html;
+use Drupal\Core\Cache\CacheableMetadata;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Render\Element;
 use Drupal\webform\Entity\Webform;
 
 /**
@@ -52,4 +56,72 @@ function wri_engagement_preprocess_download_modal(&$variables) {
     $variables['classes'] = 'use-ajax';
   }
 
+}
+
+/**
+ * Implements hook_webform_submission_form_alter().
+ *
+ * Applies the skip link settings to the webform shown before downloads.
+ */
+function wri_engagement_webform_submission_form_alter(array &$form, FormStateInterface $form_state, $form_id) {
+  $config = \Drupal::config('wri_engagement.settings');
+  $webform = $form_state->getFormObject()->getEntity()->getWebform();
+
+  // Rebuild cached forms when the settings change.
+  CacheableMetadata::createFromRenderArray($form)
+    ->addCacheableDependency($config)
+    ->applyTo($form);
+
+  if ($webform->id() !== $config->get('download_interrupter') || empty($form['elements'])) {
+    return;
+  }
+
+  _wri_engagement_alter_skip_link(
+    $form['elements'],
+    (bool) $config->get('skip_link_at_top'),
+    trim((string) $config->get('skip_link_text'))
+  );
+}
+
+/**
+ * Finds the skip link in a set of form elements and applies the settings to it.
+ *
+ * @param array $elements
+ *   The form elements to search, including nested containers.
+ * @param bool $at_top
+ *   Whether to move the link to the top of its container.
+ * @param string $text
+ *   The replacement link text, or an empty string to keep the existing text.
+ *
+ * @return bool
+ *   TRUE if the skip link was found.
+ */
+function _wri_engagement_alter_skip_link(array &$elements, bool $at_top, string $text): bool {
+  foreach (Element::children($elements) as $key) {
+    $element = &$elements[$key];
+
+    // The link is identified by the ID that js/modal-cookie.js listens for.
+    if (isset($element['#text']) && is_string($element['#text']) && str_contains($element['#text'], 'skip-registration')) {
+      if ($text !== '') {
+        $document = Html::load($element['#text']);
+        $link = (new \DOMXPath($document))->query('//*[@id="skip-registration"]')->item(0);
+        if ($link) {
+          // Setting textContent escapes any markup in the configured text.
+          $link->textContent = $text;
+          $element['#text'] = Html::serialize($document);
+        }
+      }
+      if ($at_top) {
+        $element['#weight'] = -1000;
+        $elements['#sorted'] = FALSE;
+      }
+      return TRUE;
+    }
+
+    if (_wri_engagement_alter_skip_link($element, $at_top, $text)) {
+      return TRUE;
+    }
+    unset($element);
+  }
+  return FALSE;
 }

@@ -59,6 +59,20 @@ class WriEngagementForm extends ConfigFormBase implements ContainerInjectionInte
       '#options' => $options,
       '#default_value' => $this->config('wri_engagement.settings')->get('download_interrupter'),
     ];
+    $form['skip_link_at_top'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Show the skip link at the top of the form'),
+      '#description' => $this->t('Moves the "No thanks. Proceed to download." link directly below the form title. When unchecked, the link stays where it is placed in the webform.'),
+      '#default_value' => (bool) $this->config('wri_engagement.settings')->get('skip_link_at_top'),
+    ];
+    $form['skip_link_text'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('Skip link text'),
+      '#description' => $this->t('Replaces the default link text. Leave blank to use the text set in the webform.'),
+      '#placeholder' => $this->t('No thanks. Proceed to download.'),
+      '#maxlength' => 255,
+      '#default_value' => $this->config('wri_engagement.settings')->get('skip_link_text') ?? '',
+    ];
     return parent::buildForm($form, $form_state);
   }
 
@@ -68,6 +82,8 @@ class WriEngagementForm extends ConfigFormBase implements ContainerInjectionInte
   public function submitForm(array &$form, FormStateInterface $form_state) {
     $this->config('wri_engagement.settings')
       ->set('download_interrupter', $form_state->getValue('download_interrupter'))
+      ->set('skip_link_at_top', (bool) $form_state->getValue('skip_link_at_top'))
+      ->set('skip_link_text', trim($form_state->getValue('skip_link_text')))
       ->save();
     parent::submitForm($form, $form_state);
   }

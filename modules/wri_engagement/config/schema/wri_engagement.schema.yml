@@ -5,6 +5,12 @@ wri_engagement.settings:
     download_interrupter:
       type: text
       label: 'File interrupter CTA'
+    skip_link_at_top:
+      type: boolean
+      label: 'Show the skip link at the top of the form'
+    skip_link_text:
+      type: label
+      label: 'Skip link text'
 
 field.formatter.settings.modal_engage_field_formatter:
   type: field.formatter.settings.entity_reference_entity_view
