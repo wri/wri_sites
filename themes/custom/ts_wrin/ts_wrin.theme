@@ -24,6 +24,7 @@ function ts_wrin_preprocess(array &$variables) {
   if (NULL != theme_get_setting('white_logo.path')) {
     $logo_path = theme_get_setting('white_logo.path');
     $variables['footer_logo'] = \Drupal::service('file_url_generator')->generateString($logo_path);
+    $variables['footer_logo_dimensions'] = _ts_wrin_get_image_dimensions($logo_path);
   }
   $variables['ts_wrin_path'] = \Drupal::service('extension.list.theme')->getPath('ts_wrin');
   $logo_link = theme_get_setting('logo_link');
@@ -33,6 +34,61 @@ function ts_wrin_preprocess(array &$variables) {
   else {
     $variables['logo_link'] = Url::fromRoute('<front>')->toString();
   }
+}
+
+/**
+ * Gets the intrinsic dimensions of an image, including SVGs.
+ *
+ * SVG dimensions come from the root element's width and height attributes, or
+ * from its viewBox when those are missing or use relative units. Results are
+ * statically cached because hook_preprocess() runs for every template.
+ *
+ * @param string $path
+ *   A stream wrapper URI, or a path relative to the Drupal root.
+ *
+ * @return array
+ *   An array with integer 'width' and 'height' keys, or an empty array if the
+ *   dimensions can't be determined.
+ */
+function _ts_wrin_get_image_dimensions(string $path): array {
+  $dimensions = &drupal_static(__FUNCTION__, []);
+  if (isset($dimensions[$path])) {
+    return $dimensions[$path];
+  }
+  $dimensions[$path] = [];
+
+  if (!is_file($path)) {
+    return [];
+  }
+
+  if (strtolower(pathinfo($path, PATHINFO_EXTENSION)) !== 'svg') {
+    $size = @getimagesize($path);
+    $width = $size[0] ?? 0;
+    $height = $size[1] ?? 0;
+  }
+  else {
+    $svg = @simplexml_load_string((string) file_get_contents($path), \SimpleXMLElement::class, LIBXML_NONET);
+    if ($svg === FALSE) {
+      return [];
+    }
+    $absolute_length = '/^\s*(\d*\.?\d+)(px)?\s*$/';
+    if (preg_match($absolute_length, (string) $svg['width'], $width_match) && preg_match($absolute_length, (string) $svg['height'], $height_match)) {
+      $width = $width_match[1];
+      $height = $height_match[1];
+    }
+    else {
+      $view_box = preg_split('/[\s,]+/', trim((string) $svg['viewBox']));
+      $width = $view_box[2] ?? 0;
+      $height = $view_box[3] ?? 0;
+    }
+  }
+
+  $width = (int) round((float) $width);
+  $height = (int) round((float) $height);
+  if ($width > 0 && $height > 0) {
+    $dimensions[$path] = ['width' => $width, 'height' => $height];
+  }
+  return $dimensions[$path];
 }
 
 /**
@@ -329,6 +385,10 @@ function ts_wrin_preprocess_block(array &$variables) {
   if (NULL != theme_get_setting('white_logo.path')) {
     $logo_path = theme_get_setting('white_logo.path');
     $variables['white_logo'] = \Drupal::service('file_url_generator')->generateString($logo_path);
+    $variables['white_logo_dimensions'] = _ts_wrin_get_image_dimensions($logo_path);
+  }
+  if (!empty($variables['site_logo']) && !theme_get_setting('logo.use_default') && ($logo_path = theme_get_setting('logo.path'))) {
+    $variables['site_logo_dimensions'] = _ts_wrin_get_image_dimensions($logo_path);
   }
 
   if (
