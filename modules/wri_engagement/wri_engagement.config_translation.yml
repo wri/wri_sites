@@ -1,0 +1,5 @@
+wri_engagement.settings:
+  title: 'WRI Engagement'
+  base_route_name: wri_engagement.settings
+  names:
+    - wri_engagement.settings

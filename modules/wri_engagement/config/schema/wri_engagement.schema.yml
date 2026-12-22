@@ -3,7 +3,7 @@ wri_engagement.settings:
   label: 'WRI engagement settings'
   mapping:
     download_interrupter:
-      type: text
+      type: string
       label: 'File interrupter CTA'
     skip_link_at_top:
       type: boolean

@@ -100,22 +100,23 @@ function _wri_engagement_alter_skip_link(array &$elements, bool $at_top, string 
   foreach (Element::children($elements) as $key) {
     $element = &$elements[$key];
 
-    // The link is identified by the ID that js/modal-cookie.js listens for.
+    // Only parse text that could contain the link.
     if (isset($element['#text']) && is_string($element['#text']) && str_contains($element['#text'], 'skip-registration')) {
-      if ($text !== '') {
-        $document = Html::load($element['#text']);
-        $link = (new \DOMXPath($document))->query('//*[@id="skip-registration"]')->item(0);
-        if ($link) {
+      // Match the exact ID that js/modal-cookie.js listens for.
+      $document = Html::load($element['#text']);
+      $link = (new \DOMXPath($document))->query('//a[@id="skip-registration"]')->item(0);
+      if ($link) {
+        if ($text !== '') {
           // Setting textContent escapes any markup in the configured text.
           $link->textContent = $text;
           $element['#text'] = Html::serialize($document);
         }
+        if ($at_top) {
+          $element['#weight'] = -1000;
+          $elements['#sorted'] = FALSE;
+        }
+        return TRUE;
       }
-      if ($at_top) {
-        $element['#weight'] = -1000;
-        $elements['#sorted'] = FALSE;
-      }
-      return TRUE;
     }
 
     if (_wri_engagement_alter_skip_link($element, $at_top, $text)) {
