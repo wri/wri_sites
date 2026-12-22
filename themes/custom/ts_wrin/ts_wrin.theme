@@ -663,7 +663,7 @@ function ts_wrin_page_attachments_alter(array &$attachments) {
   // Use the dev library if we're developing locally.
   if (in_array('ts_wrin/main', $attachments['#attached']['library']) && file_exists(__DIR__ . '/dist_dev')) {
     $index = array_search('ts_wrin/main', $attachments['#attached']['library']);
-    $attachments['#attached']['library'][$index] = 'ts_wrin/dev';
+    $attachments['#attached']['library'][$index] = 'ts_wrin/main_dev';
   }
 }
 

@@ -14,7 +14,9 @@ main:
     - core/drupal.tabbingmanager
     - core/drupal.announce
 
-dev:
+# Libraries load in alphabetical order, so this name must sort the same way as
+# "main" relative to the other libraries.
+main_dev:
   version: VERSION
   css:
     theme:
