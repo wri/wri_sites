@@ -20,8 +20,6 @@ are placed in the "dist" directory and committed.
 - Run `npm run start` to watch for changes and build (see note above).
 - Run `npm run start:dev` to watch for changes and build in development mode.
   In this mode, your local site should automatically refresh when files change.
-- Run `npm run prettier` to fix styling errors in js/scss files. This is ran
-  automatically if you commit files while inside the theme directory.
 
 Note: `*:dev` command output is written to `dist_dev`, which cannot be
 committed. To commit your work in `dist`, run `npm run build` or

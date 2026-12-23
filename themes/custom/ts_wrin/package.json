@@ -8,12 +8,9 @@
     "browser-sync-webpack-plugin": "^2.4.0",
     "css-loader": "^7.1.5",
     "css-minimizer-webpack-plugin": "^8.0.0",
-    "husky": "^9.1.7",
     "mini-css-extract-plugin": "^2.10.2",
     "postcss": "^8.5.35",
     "postcss-loader": "^8.2.2",
-    "prettier": "^3.10.3",
-    "pretty-quick": "^4.2.2",
     "sass": "^2.1.0",
     "sass-loader": "^17.2.0",
     "tailwindcss": "^3.4.19",
@@ -25,9 +22,7 @@
     "build": "webpack --config webpack.config.js",
     "build:dev": "webpack --config webpack.config.js --mode development",
     "start": "webpack --watch",
-    "start:dev": "webpack --watch --mode development",
-    "pretty-quick": "pretty-quick",
-    "prettier": "prettier --write sass/**/*.scss js/**/*.js"
+    "start:dev": "webpack --watch --mode development"
   },
   "author": "ThinkShout, Inc",
   "license": "GPL-3.0"

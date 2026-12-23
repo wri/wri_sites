@@ -382,6 +382,7 @@
     }
     header .site-logo img {
       height: 36px;
+      width: auto;
     }
   }
 
@@ -401,6 +402,7 @@
     }
     header .site-logo img {
       height: auto;
+      width: var(--logo-width, 100%);
     }
     .header-right {
       flex-wrap: wrap;
