@@ -192,7 +192,7 @@
         "drupal/element_class_formatter": "^2.0@beta",
         "drupal/entity_browser": "^2.6",
         "drupal/entity_class_formatter": "^2.0",
-        "drupal/entity_embed": "1.7",
+        "drupal/entity_embed": "^1.0",
         "drupal/entity_share_cron": "3.0.x-dev",
         "drupal/entity_usage": "^2.0@beta",
         "drupal/facets": "^3.0",
