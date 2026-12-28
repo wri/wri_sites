@@ -54,9 +54,7 @@
                 "On re-positioning hash, only flush image styles that use Focal Point (s3 incompatibility) https://www.drupal.org/project/focal_point/issues/3585050": "https://git.drupalcode.org/project/focal_point/-/merge_requests/56.diff"
             },
             "drupal/entity_embed": {
-                "Logs flooded with warning messages 'Invalid display settings encountered' https://www.drupal.org/project/entity_embed/issues/3077225": "https://www.drupal.org/files/issues/2019-12-11/3077225-10.reduce-invalid-config-logs.patch",
-                "Entity embed dialog can no longer use custom data- attributes in CKEditor 5 https://www.drupal.org/project/entity_embed/issues/3410132": "https://www.drupal.org/files/issues/2025-08-07/3410132-MR-31_support-custom-data-attribs.diff-14.patch",
-                "SEE README.md in patch folder. Drupal 10.5/11.2 compatability (tooltip broken, cannot edit embedded entities) https://www.drupal.org/project/entity_embed/issues/3531672": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/entity_embed--fix-ckeditor-icon-reference--3531672.patch"
+                "Entity embed dialog can no longer use custom data- attributes in CKEditor 5 https://www.drupal.org/project/entity_embed/issues/3410132": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/entity_embed--custom-data-attributes--3410132.patch"
             },
             "drupal/entity_share": {
                 "Call to a member function hasField() on null in SkipImported https://www.drupal.org/project/entity_share/issues/3569090": "https://git.drupalcode.org/project/entity_share/-/merge_requests/165.diff",
@@ -192,7 +190,7 @@
         "drupal/element_class_formatter": "^2.0@beta",
         "drupal/entity_browser": "^2.6",
         "drupal/entity_class_formatter": "^2.0",
-        "drupal/entity_embed": "^1.0",
+        "drupal/entity_embed": "^1.9",
         "drupal/entity_share_cron": "3.0.x-dev",
         "drupal/entity_usage": "^2.0@beta",
         "drupal/facets": "^3.0",
