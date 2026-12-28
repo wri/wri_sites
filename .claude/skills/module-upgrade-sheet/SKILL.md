@@ -1,6 +1,6 @@
 ---
 name: module-upgrade-sheet
-description: Compare composer module versions between origin/main and origin/develop for a list of WRI sites in ~/Sites, update each site's tab in the module-upgrade Google Sheet (Live version = main, Version post-upgrade = develop), and report which modules changed on which sites. Use when asked to review module updates across WRI sites or refresh the upgrade-testing spreadsheet.
+description: Compare composer module versions between origin/main and origin/develop for a list of WRI sites in ~/Sites, update each site's tab in the module-upgrade Google Sheet (Live version = main, Version post-upgrade = develop), and report which modules changed on which sites. Can also run the testing recommendations against the local site and live, and report results as markdown. Use when asked to review module updates across WRI sites or refresh the upgrade-testing spreadsheet.
 argument-hint: "<spreadsheet-url-or-id> <site> [<site> ...] e.g. https://docs.google.com/spreadsheets/d/<id>/edit wri-africa wri-brasil"
 ---
 
@@ -30,7 +30,7 @@ Note any site whose `origin/main` is much older than the others; its diff will b
 
 Load the Google Sheets tools and read the `anthropic-skills:google-workspace` skill (and its `references/sheets.md`) before writing.
 
-Tab name = site name without `wri-`, capitalized (`wri-espanol` → `Espanol`). List the tabs with `get_spreadsheet` (fields `sheets.properties.title`). **Skip any site with no matching tab and say so**; never create tabs.
+Tab name = site name without `wri-`, capitalized (`wri-espanol` → `Espanol`). Exception: `wriflagship` (no hyphen) → `Flagship`. List the tabs with `get_spreadsheet` (fields `sheets.properties.title`). **Skip any site with no matching tab and say so**; never create tabs.
 
 For each tab:
 
@@ -61,3 +61,31 @@ Keep it concise:
   - modules added or removed
 - Note that `thinkshout/robo-drupal` and `thinkshout/drupal-integrations` are tooling packages and are left out of the sheet.
 - The path to `<out>` for the raw per-site data.
+
+## 4. Test the upgraded modules
+
+Do this only when asked. Read columns A:J of the tab: F is "Testing recommendations", G "Pass/fail", H "Testing Notes". Test each row whose Post-upgrade (E) is a new version and whose F has an instruction.
+
+**Use the local site in place of the `develop` multidev, and the live site in place of the `dev` multidev.** The local database is closer to live than `dev` is. So wherever F names `develop-<site>.pantheonsite.io`, use `https://web.<site>.localhost`; wherever it names `dev-<site>.pantheonsite.io`, compare against live. Live for `wriflagship` is `https://www.wri.org`; ask for any other site's live domain.
+
+Before testing:
+- Confirm the local checkout is on `develop` and its Drupal version matches develop's lock, and that `drush updb --simulate` and `drush config:status` show nothing pending.
+- Note `max(wid)` from `watchdog` so new errors can be checked at the end.
+- Log in with `drush uli` (the login path may be renamed, e.g. `/wri-login`). Log out first when switching users; a reset link returns 403 if someone is already logged in.
+
+While testing:
+- Compare anonymous front-end output with `curl` where that's enough (metatags, GTM, redirects, rendered classes). Use Chrome for admin and editor UI.
+- Live admin can't be logged into: check admin-only behavior against config in `config/` instead, and say so.
+- Undo any data you change locally (tags, focal points, access tokens) and report anything left behind.
+- Don't write results to the sheet unless asked.
+
+At the end, check `watchdog` for new errors since the baseline.
+
+## 5. Test report
+
+Give the results as a markdown document in a fenced `markdown` code block, so it can be copied as-is:
+- Heading, date, what was compared (local `develop` URL vs live URL) and the local state checked above.
+- A one-paragraph summary, including any new log errors.
+- A table: Module(s) | Result | What was tested.
+- **Not tested**: modules with no instruction in F, and those marked N/A or covered by VR tests.
+- **Local changes left behind.**
