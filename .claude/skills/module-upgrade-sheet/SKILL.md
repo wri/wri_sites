@@ -64,7 +64,7 @@ Keep it concise:
 
 ## 4. Test the upgraded modules
 
-Do this only when asked. Read columns A:J of the tab: F is "Testing recommendations", G "Pass/fail", H "Testing Notes". Test each row whose Post-upgrade (E) is a new version and whose F has an instruction.
+Read columns A:J of the tab: F is "Testing recommendations", G "Pass/fail", H "Testing Notes". Test each row whose Post-upgrade (E) is a new version and whose F has an instruction.
 
 **Use the local site in place of the `develop` multidev, and the live site in place of the `dev` multidev.** The local database is closer to live than `dev` is. So wherever F names `develop-<site>.pantheonsite.io`, use `https://web.<site>.localhost`; wherever it names `dev-<site>.pantheonsite.io`, compare against live. Live for `wriflagship` is `https://www.wri.org`; ask for any other site's live domain.
 
