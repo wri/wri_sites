@@ -62,6 +62,8 @@ jobs:
             # Only the profile needs a git checkout; first match wins, so the wildcard goes last.
             composer config preferred-install.wri/wri_sites source
             composer config preferred-install.'*' dist
+            # Core pins html5 ~2.12.0, which has security advisories; remove once core allows 2.14+.
+            composer require "masterminds/html5:2.14.0 as 2.12.0" --no-update --no-interaction
             case "$CIRCLE_BRANCH" in
               # Packagist never indexes dependabot branches, so install main from source and check out the branch.
               dependabot/*)
