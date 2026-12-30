@@ -1,0 +1,306 @@
+diff --git a/config_suite.services.yml b/config_suite.services.yml
+index 9607eabf4634097dc2e1b1c0f485037cadeb9055..2ea1cfba4df159a4674b1cc99948a88b23cb0552 100644
+--- a/config_suite.services.yml
++++ b/config_suite.services.yml
+@@ -5,8 +5,7 @@ services:
+       - '@router.builder'
+       - '@config.factory'
+       - '@config.storage.sync'
+-      - '@config.storage'
+-      - '@logger.factory'
++      - '@config.storage.export.manager'
+     tags:
+       - { name: event_subscriber }
+ 
+diff --git a/src/ConfigSuiteExportSubscriber.php b/src/ConfigSuiteExportSubscriber.php
+index 7c8b4a73a2e37d81c533d326eeb3173f8deb0010..63247fcab9a8962d34d41624b253335733e37e64 100644
+--- a/src/ConfigSuiteExportSubscriber.php
++++ b/src/ConfigSuiteExportSubscriber.php
+@@ -8,8 +8,9 @@ use Drupal\Core\Config\ConfigImporterEvent;
+ use Drupal\Core\Config\ConfigCrudEvent;
+ use Drupal\Core\Config\ConfigFactoryInterface;
+ use Drupal\Core\Config\StorageInterface;
+-use Drupal\Core\Logger\LoggerChannelFactoryInterface;
++use Drupal\Core\Config\StorageManagerInterface;
+ use Drupal\Core\Routing\RouteBuilderInterface;
++use Symfony\Component\HttpKernel\KernelEvents;
+ 
+ /**
+  * System Config subscriber.
+@@ -27,14 +28,16 @@ class ConfigSuiteExportSubscriber extends SystemConfigSubscriber {
+   protected StorageInterface $syncStorage;
+ 
+   /**
+-   * The active storage.
++   * The export storage manager, which applies export transforms.
+    */
+-  protected StorageInterface $activeStorage;
++  protected StorageManagerInterface $exportStorageManager;
+ 
+   /**
+-   * The logger channel factory.
++   * Config names saved or deleted this request, keyed by name.
++   *
++   * Static because module installs rebuild the container mid-request.
+    */
+-  protected LoggerChannelFactoryInterface $loggerFactory;
++  protected static array $pending = [];
+ 
+   /**
+    * Constructs a ConfigSuiteExportSubscriber.
+@@ -45,23 +48,19 @@ class ConfigSuiteExportSubscriber extends SystemConfigSubscriber {
+    *   The config factory.
+    * @param \Drupal\Core\Config\StorageInterface $sync_storage
+    *   The sync storage.
+-   * @param \Drupal\Core\Config\StorageInterface $active_storage
+-   *   The active storage.
+-   * @param \Drupal\Core\Logger\LoggerChannelFactoryInterface $logger_factory
+-   *   The logger channel factory.
++   * @param \Drupal\Core\Config\StorageManagerInterface $export_storage_manager
++   *   The export storage manager.
+    */
+   public function __construct(
+     RouteBuilderInterface $route_builder,
+     ConfigFactoryInterface $config_factory,
+     StorageInterface $sync_storage,
+-    StorageInterface $active_storage,
+-    LoggerChannelFactoryInterface $logger_factory,
++    StorageManagerInterface $export_storage_manager,
+   ) {
+     parent::__construct($route_builder);
+     $this->configFactory = $config_factory;
+     $this->syncStorage = $sync_storage;
+-    $this->activeStorage = $active_storage;
+-    $this->loggerFactory = $logger_factory;
++    $this->exportStorageManager = $export_storage_manager;
+   }
+ 
+   /**
+@@ -70,6 +69,7 @@ class ConfigSuiteExportSubscriber extends SystemConfigSubscriber {
+   public static function getSubscribedEvents(): array {
+     $events = parent::getSubscribedEvents();
+     $events[ConfigEvents::DELETE][] = ['onConfigDelete', 0];
++    $events[KernelEvents::TERMINATE][] = ['exportPending', 0];
+ 
+     return $events;
+   }
+@@ -101,59 +101,68 @@ class ConfigSuiteExportSubscriber extends SystemConfigSubscriber {
+   }
+ 
+   /**
+-   * Exports configuration collections.
++   * Queues saved config for export at the end of the request.
+    *
+    * @param \Drupal\Core\Config\ConfigCrudEvent $event
+    *   The configuration event.
+    */
+   public function onConfigSave(ConfigCrudEvent $event) {
+-    $config = $this->configFactory->get('config_suite.settings');
+-    if (!$config->get('automatic_export')) {
+-      return;
+-    }
+-
+-    $sync_storage = $this->syncStorage;
+-    $active_storage = $this->activeStorage;
+-
+-    // Find out which config was saved.
+-    $config = $event->getConfig();
+-    $changed_config = $config->getName();
+-    $sync_storage->write($changed_config, $active_storage->read($changed_config));
+-
+-    // Export configuration collections.
+-    foreach ($active_storage->getAllCollectionNames() as $collection) {
+-      $active_collection = $active_storage->createCollection($collection);
+-      $sync_collection = $sync_storage->createCollection($collection);
+-
+-      $active_conf = $active_collection->read($changed_config);
+-      if (!empty($active_conf)) {
+-        $sync_collection->write($changed_config, $active_conf);
+-      }
+-      else {
+-        $this->loggerFactory->get('config_suite')->warning("Could not find the config file '$changed_config' in the config collection '$collection'");
+-      }
+-    }
++    $this->queue($event->getConfig()->getName());
+   }
+ 
+   /**
+-   * Deletes configuration from sync storage on config delete.
++   * Queues deleted config for removal from sync at the end of the request.
+    *
+    * @param \Drupal\Core\Config\ConfigCrudEvent $event
+    *   The configuration event.
+    */
+   public function onConfigDelete(ConfigCrudEvent $event) {
+-    if (!$this->configFactory->get('config_suite.settings')->get('automatic_export')) {
++    $this->queue($event->getConfig()->getName());
++  }
++
++  /**
++   * Adds a config name to the export queue.
++   */
++  protected function queue(string $name): void {
++    // During an import, sync is the source; writing back would re-export
++    // config merged in from splits.
++    if (\Drupal::isConfigSyncing() || !$this->configFactory->get('config_suite.settings')->get('automatic_export')) {
+       return;
+     }
++    static::$pending[$name] = TRUE;
++  }
+ 
+-    $sync_storage = $this->syncStorage;
+-    $active_storage = $this->activeStorage;
+-    $config = $event->getConfig();
+-    $changed_config = $config->getName();
+-    $sync_storage->delete($changed_config);
+-    foreach ($active_storage->getAllCollectionNames() as $collection) {
+-      $sync_collection = $sync_storage->createCollection($collection);
+-      $sync_collection->delete($changed_config);
++  /**
++   * Exports queued config through the export transforms, like `drush cex`.
++   */
++  public function exportPending(): void {
++    if (!static::$pending) {
++      return;
++    }
++    $names = array_keys(static::$pending);
++    static::$pending = [];
++
++    // Building the export storage copies all config, so do it once per request.
++    $export = $this->exportStorageManager->getStorage();
++    $collections = array_unique(array_merge($export->getAllCollectionNames(), $this->syncStorage->getAllCollectionNames()));
++    foreach ($names as $name) {
++      $this->exportItem($this->syncStorage, $export, $name);
++      foreach ($collections as $collection) {
++        $this->exportItem($this->syncStorage->createCollection($collection), $export->createCollection($collection), $name);
++      }
++    }
++  }
++
++  /**
++   * Writes one item to sync, deleting it there if the export doesn't have it.
++   */
++  protected function exportItem(StorageInterface $sync, StorageInterface $export, string $name): void {
++    $data = $export->read($name);
++    if ($data !== FALSE) {
++      $sync->write($name, $data);
++    }
++    elseif ($sync->exists($name)) {
++      $sync->delete($name);
+     }
+   }
+ 
+diff --git a/tests/src/Kernel/ConfigSuiteAutomaticExportTest.php b/tests/src/Kernel/ConfigSuiteAutomaticExportTest.php
+index 5a616fcc281e0626b64227e79c7ebfff7945a3de..4487c01b626e7b8d4cd7fbdc16c07bef1bd8faf5 100644
+--- a/tests/src/Kernel/ConfigSuiteAutomaticExportTest.php
++++ b/tests/src/Kernel/ConfigSuiteAutomaticExportTest.php
+@@ -4,10 +4,16 @@ declare(strict_types=1);
+ 
+ namespace Drupal\Tests\config_suite\Kernel;
+ 
++use Drupal\Core\Config\ConfigEvents;
++use Drupal\Core\Config\StorageTransformEvent;
+ use Drupal\KernelTests\KernelTestBase;
+ use Drupal\Tests\node\Traits\ContentTypeCreationTrait;
+ use PHPUnit\Framework\Attributes\Group;
+ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
++use Symfony\Component\HttpFoundation\Request;
++use Symfony\Component\HttpFoundation\Response;
++use Symfony\Component\HttpKernel\Event\TerminateEvent;
++use Symfony\Component\HttpKernel\KernelEvents;
+ 
+ /**
+  * Tests automatic export of configuration.
+@@ -51,10 +57,12 @@ class ConfigSuiteAutomaticExportTest extends KernelTestBase {
+       ->set('automatic_export', TRUE)
+       ->save();
+     $this->createContentType(['type' => 'page', 'name' => 'page']);
++    $this->terminateRequest();
+     $sync_storage = $this->container->get('config.storage.sync');
+     $this->assertTrue($sync_storage->exists('node.type.page'));
+ 
+     $this->config('node.type.page')->delete();
++    $this->terminateRequest();
+     $this->assertFalse($sync_storage->exists('node.type.page'));
+   }
+ 
+@@ -69,8 +77,79 @@ class ConfigSuiteAutomaticExportTest extends KernelTestBase {
+       ->set('automatic_export', FALSE)
+       ->save();
+     $this->createContentType(['type' => 'page', 'name' => 'page']);
++    $this->terminateRequest();
+     $sync_storage = $this->container->get('config.storage.sync');
+     $this->assertFalse($sync_storage->exists('node.type.page'));
+   }
+ 
++  /**
++   * Tests that saved config is exported only when the request terminates.
++   */
++  public function testExportDeferredToEndOfRequest(): void {
++    $this->config('config_suite.settings')
++      ->set('automatic_export', TRUE)
++      ->save();
++    $this->createContentType(['type' => 'page', 'name' => 'page']);
++    $this->createContentType(['type' => 'article', 'name' => 'article']);
++    $sync_storage = $this->container->get('config.storage.sync');
++    $this->assertFalse($sync_storage->exists('node.type.page'));
++    $this->assertFalse($sync_storage->exists('node.type.article'));
++
++    $this->terminateRequest();
++    $this->assertTrue($sync_storage->exists('node.type.page'));
++    $this->assertTrue($sync_storage->exists('node.type.article'));
++  }
++
++  /**
++   * Tests that config saved during a config import isn't exported.
++   */
++  public function testNoExportDuringImport(): void {
++    $this->installConfig(['system']);
++    $this->config('config_suite.settings')
++      ->set('automatic_export', TRUE)
++      ->save();
++    $this->config('system.site')->set('name', 'Original')->save();
++    $this->terminateRequest();
++    $sync_storage = $this->container->get('config.storage.sync');
++    $this->assertSame('Original', $sync_storage->read('system.site')['name']);
++
++    $config_installer = $this->container->get('config.installer');
++    $config_installer->setSyncing(TRUE);
++    $this->config('system.site')->set('name', 'Imported')->save();
++    $config_installer->setSyncing(FALSE);
++
++    $this->terminateRequest();
++    $this->assertSame('Original', $sync_storage->read('system.site')['name']);
++  }
++
++  /**
++   * Tests that export transforms (e.g. config_split) apply to exported config.
++   */
++  public function testExportAppliesExportTransforms(): void {
++    $this->config('config_suite.settings')
++      ->set('automatic_export', TRUE)
++      ->save();
++    $this->container->get('event_dispatcher')->addListener(
++      ConfigEvents::STORAGE_TRANSFORM_EXPORT,
++      fn(StorageTransformEvent $event) => $event->getStorage()->delete('node.type.page'),
++    );
++    $sync_storage = $this->container->get('config.storage.sync');
++    // A stale copy should be removed once the transform excludes the item.
++    $sync_storage->write('node.type.page', ['stale' => TRUE]);
++
++    $this->createContentType(['type' => 'page', 'name' => 'page']);
++    $this->createContentType(['type' => 'article', 'name' => 'article']);
++    $this->terminateRequest();
++    $this->assertFalse($sync_storage->exists('node.type.page'));
++    $this->assertTrue($sync_storage->exists('node.type.article'));
++  }
++
++  /**
++   * Dispatches the kernel terminate event, which runs the queued export.
++   */
++  protected function terminateRequest(): void {
++    $event = new TerminateEvent($this->container->get('http_kernel'), Request::create('/'), new Response());
++    $this->container->get('event_dispatcher')->dispatch($event, KernelEvents::TERMINATE);
++  }
++
+ }

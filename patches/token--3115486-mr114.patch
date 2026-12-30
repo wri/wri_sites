@@ -1,0 +1,363 @@
+diff --git a/src/Hook/TokenTokenInfoHooks.php b/src/Hook/TokenTokenInfoHooks.php
+index e7830d42209fe447fbc543f08acdb98473ff163d..5843c253d3a41f5c2a07eb5e20d8fb69600f6588 100644
+--- a/src/Hook/TokenTokenInfoHooks.php
++++ b/src/Hook/TokenTokenInfoHooks.php
+@@ -667,6 +667,12 @@ final class TokenTokenInfoHooks {
+             'needs-data' => "list<$field_token_name>",
+             'nested' => TRUE,
+           ];
++          $info['types']["array<$field_token_name>"] = [
++            'name' => t('array of @type values', ['@type' => Html::escape($label)]),
++            'description' => t('Tokens for arrays of @type properties.', ['@type' => Html::escape($label)]),
++            'needs-data' => "array<$field_token_name>",
++            'nested' => TRUE,
++          ];
+         }
+ 
+         // Show a different token for each field delta.
+@@ -677,6 +683,12 @@ final class TokenTokenInfoHooks {
+               'module' => 'token',
+               'type' => $field_token_name,
+             ];
++            $info['tokens']["list<$field_token_name>"]['array'] = [
++              'name' => t('Array of @label property values', ['@label' => Html::escape($label)]),
++              'module' => 'token',
++              'type' => "array<$field_token_name>",
++              'nested' => TRUE,
++            ];
+           }
+         }
+ 
+@@ -688,6 +700,16 @@ final class TokenTokenInfoHooks {
+               'description' => $property_definition->getDescription(),
+               'module' => 'token',
+             ];
++            // Allow to fetch an array of primitive properties.
++            if ($cardinality > 1) {
++              $info['tokens']["array<$field_token_name>"][$property] = [
++                'name' => t('Array of @label values', ['@label' => Html::escape($property_definition->getLabel())]),
++                'description' => t('Array of @label values - allows token array manipulations.', ['@label' => Html::escape($property_definition->getLabel())]),
++                'module' => 'token',
++                'type' => "array",
++                'nested' => TRUE,
++              ];
++            }
+           }
+           elseif (($property_definition instanceof DataReferenceDefinitionInterface) && ($property_definition->getTargetDefinition() instanceof EntityDataDefinitionInterface)) {
+             $referenced_entity_type = $property_definition->getTargetDefinition()->getEntityTypeId();
+diff --git a/src/Hook/TokenTokensHooks.php b/src/Hook/TokenTokensHooks.php
+index f9cec55bb35c78c32e0daf87649e296fc5d59154..c61a897160a57c53a2650ec18c492c72065632f9 100644
+--- a/src/Hook/TokenTokensHooks.php
++++ b/src/Hook/TokenTokensHooks.php
+@@ -1053,6 +1053,7 @@ final class TokenTokensHooks {
+       }
+       // Obtain the entity with the correct language.
+       $entity = $this->entityRepository->getTranslationFromContext($entity, $langcode);
++      $array_token = FALSE;
+ 
+       foreach ($tokens as $name => $original) {
+         // For the [entity:field_name] token.
+@@ -1060,10 +1061,12 @@ final class TokenTokensHooks {
+           $field_name = $name;
+           $token_name = $name;
+         }
+-        // For [entity:field_name:0], [entity:field_name:0:value] and
+-        // [entity:field_name:value] tokens.
++        // For [entity:field_name:0], [entity:field_name:0:value],
++        // [entity:field_name:value] and [entity:field_name:array:property_name]
++        // tokens.
+         else {
+           [$field_name, $delta] = explode(':', $name, 2);
++          $array_token = (strpos($delta, 'array:') === 0 || $delta === 'array');
+           if (!is_numeric($delta)) {
+             unset($delta);
+           }
+@@ -1119,8 +1122,8 @@ final class TokenTokensHooks {
+           $field_output['#token_options'] = $options;
+           $replacements[$original] = $this->renderer->renderInIsolation($field_output);
+         }
+-        // Handle [entity:field_name:value] and [entity:field_name:0:value]
+-        // tokens.
++        // Handle [entity:field_name:value], [entity:field_name:0:value] and
++        // [entity:field_name:array:field_property] tokens.
+         elseif ($field_tokens = $this->token->findWithPrefix($tokens, $field_name)) {
+           // With multiple nested tokens for the same field name, this might
+           // match the same field multiple times. Filter out those that have
+@@ -1143,6 +1146,66 @@ final class TokenTokensHooks {
+             foreach ($field_tokens as $field_token_key => $field_token_value) {
+               $replacements += $this->token->generate($field_name, [$field_token_key => $field_token_value], $property_token_data, $options, $bubbleable_metadata);
+             }
++            // Handle array tokens if there are any.
++            if ($array_token) {
++              $property_array_tokens = $this->token->findWithPrefix($field_tokens, 'array');
++              foreach ($property_array_tokens as $token => $original) {
++                $parts = explode(':', $token);
++                $field_data_arr = [];
++                $property_name = $parts[0];
++                // Check if the property is 'entity' and field is an entity reference field.
++                if ($property_name === 'entity' && $entity->$field_name instanceof \Drupal\Core\Field\EntityReferenceFieldItemList) {
++                  // If so, replace the sub-token on the referenced entities.
++                  // Strip off leading 'entity:' from the sub-token.
++                  $token = substr($token, 7);
++                  // Check if we have a defined join separator.
++                  if (count($parts) > 2 && $parts[count($parts) - 2] === 'join') {
++                    $parts_without_separator = $parts;
++                    // We need to remove the join:separator.
++                    array_splice($parts_without_separator, count($parts_without_separator) - 2, 2);
++                    // And also remove the "entity".
++                    array_shift($parts_without_separator);
++                    $token_without_separator = implode(':', $parts_without_separator);
++                    $separator = $parts[count($parts) - 1];
++                  }
++                  else {
++                    $token_without_separator = $token;
++                  }
++                  foreach ($entity->$field_name->referencedEntities() as $field_item_delta => $referenced_entity) {
++                    // Generate subtoken using referenced entity type.
++                    $referenced_entity_type = $referenced_entity->getEntityTypeId();
++                    $token_type = $referenced_entity_type === 'taxonomy_term' ? 'term' : $referenced_entity_type;
++                    $subtoken = '[' . $token_type . ':' . $token_without_separator . ']';
++                    $field_data_arr[] = $this->token->replace($subtoken, [
++                      $referenced_entity_type => $referenced_entity,
++                    ], [
++                      'clear' => TRUE,
++                    ]);
++                  }
++                }
++                else {
++                  foreach ($entity->$field_name as $field_item_delta => $field_item) {
++                    $property_token_data = [
++                      'field_property' => TRUE,
++                      $data['entity_type'] . '-' . $field_name => $entity->$field_name,
++                      'field_name' => $data['entity_type'] . '-' . $field_name,
++                    ];
++                    $field_data_arr += $this->token->generate($field_name, [$field_item_delta . ':' . $token => $field_item_delta . ':' . $original],$property_token_data, $options, $bubbleable_metadata);
++                  }
++                }
++                if (isset($field_tokens['array'])) {
++                  $replacements[$field_tokens['array']] = '';
++                }
++                if ($array_tokens = $this->token->findWithPrefix([$token => $original], $parts[0])) {
++                  $replacements = array_merge($replacements, $this->token->generate('array', $array_tokens, ['array' => $field_data_arr], $options, $bubbleable_metadata));
++                }
++                else {
++                  // If token already had separator, use that one.
++                  $default_separator = isset($options['join']) ? [] : ['join' => isset($separator) ? $separator : ','];
++                  $replacements[$original] = token_render_array($field_data_arr, $options + $default_separator);
++                }
++              }
++            }
+           }
+         }
+       }
+diff --git a/tests/src/Kernel/ArrayJoinFieldTest.php b/tests/src/Kernel/ArrayJoinFieldTest.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..7e19b16f107f846f3f1d9ddbb5e834be99cbb726
+--- /dev/null
++++ b/tests/src/Kernel/ArrayJoinFieldTest.php
+@@ -0,0 +1,205 @@
++<?php
++
++namespace Drupal\Tests\token\Kernel;
++
++use Drupal\Core\Field\FieldStorageDefinitionInterface;
++use Drupal\field\Entity\FieldConfig;
++use Drupal\field\Entity\FieldStorageConfig;
++use Drupal\filter\Entity\FilterFormat;
++use Drupal\node\Entity\Node;
++use Drupal\node\Entity\NodeType;
++use Drupal\Tests\taxonomy\Traits\TaxonomyTestTrait;
++
++/**
++ * Tests array join tokens on entity reference fields.
++ *
++ * Covers tokens like:
++ *   [node:field_tags:array:entity:field_machine_name:join:,]
++ *   [node:field_tags:array:entity:field_machine_name:value:join:,]
++ *
++ * @group token
++ */
++class ArrayJoinFieldTest extends TokenKernelTestBase {
++
++  use TaxonomyTestTrait;
++
++  /**
++   * @var \Drupal\filter\FilterFormatInterface
++   */
++  protected $testFormat;
++
++  /**
++   * Vocabulary used for taxonomy term references.
++   *
++   * @var \Drupal\taxonomy\VocabularyInterface
++   */
++  protected $vocabulary;
++
++  /**
++   * {@inheritdoc}
++   */
++  protected static $modules = [
++    'node',
++    'text',
++    'field',
++    'filter',
++    'taxonomy',
++  ];
++
++  /**
++   * {@inheritdoc}
++   */
++  public function setUp(): void {
++    parent::setUp();
++
++    $this->installEntitySchema('user');
++    $this->installEntitySchema('node');
++    $this->installEntitySchema('taxonomy_term');
++
++    $this->testFormat = FilterFormat::create([
++      'format' => 'test',
++      'name' => 'Test format',
++      'weight' => 1,
++      'filters' => [
++        'filter_html_escape' => ['status' => TRUE],
++      ],
++    ]);
++    $this->testFormat->save();
++
++    // Create the article content type with an entity reference field.
++    NodeType::create(['type' => 'article'])->save();
++
++    // Create a vocabulary and a text field on its terms.
++    $this->vocabulary = $this->createVocabulary();
++
++    FieldStorageConfig::create([
++      'field_name' => 'field_machine_name',
++      'entity_type' => 'taxonomy_term',
++      'type' => 'text',
++    ])->save();
++    FieldConfig::create([
++      'field_name' => 'field_machine_name',
++      'entity_type' => 'taxonomy_term',
++      'bundle' => $this->vocabulary->id(),
++      'label' => 'Machine name',
++    ])->save();
++
++    // Create an unlimited-cardinality entity reference field on article nodes
++    // pointing at taxonomy terms (analogous to a "field_tags" field).
++    FieldStorageConfig::create([
++      'field_name' => 'field_tags',
++      'type' => 'entity_reference',
++      'entity_type' => 'node',
++      'settings' => ['target_type' => 'taxonomy_term'],
++      'cardinality' => FieldStorageDefinitionInterface::CARDINALITY_UNLIMITED,
++      'translatable' => FALSE,
++    ])->save();
++    FieldConfig::create([
++      'field_name' => 'field_tags',
++      'entity_type' => 'node',
++      'bundle' => 'article',
++      'label' => 'Tags',
++      'settings' => [
++        'handler' => 'default:taxonomy_term',
++        'handler_settings' => [
++          'target_bundles' => [
++            $this->vocabulary->id() => $this->vocabulary->id(),
++          ],
++        ],
++      ],
++    ])->save();
++  }
++
++  /**
++   * Tests [node:field_tags:array:entity:field_machine_name:join:SEPARATOR].
++   *
++   * The token should collect the value of field_machine_name from every
++   * referenced taxonomy term and join them with the given separator.
++   */
++  public function testArrayJoinEntityFieldToken(): void {
++    $term1 = $this->createTerm($this->vocabulary, [
++      'name' => 'Term One',
++      'field_machine_name' => [['value' => 'alpha', 'format' => $this->testFormat->id()]],
++    ]);
++    $term2 = $this->createTerm($this->vocabulary, [
++      'name' => 'Term Two',
++      'field_machine_name' => [['value' => 'beta', 'format' => $this->testFormat->id()]],
++    ]);
++    $term3 = $this->createTerm($this->vocabulary, [
++      'name' => 'Term Three',
++      'field_machine_name' => [['value' => 'gamma', 'format' => $this->testFormat->id()]],
++    ]);
++
++    $node = Node::create([
++      'title' => 'Array join test node',
++      'type' => 'article',
++      'field_tags' => [
++        ['target_id' => $term1->id()],
++        ['target_id' => $term2->id()],
++        ['target_id' => $term3->id()],
++      ],
++    ]);
++    $node->save();
++
++    // [node:field_tags:array:entity:field_machine_name:join:,]
++    // Collects field_machine_name (rendered) from each referenced term and
++    // joins the values with a comma.
++    $this->assertTokens('node', ['node' => $node], [
++      'field_tags:array:entity:field_machine_name:join:,' => 'alpha,beta,gamma',
++    ]);
++
++    // [node:field_tags:array:entity:field_machine_name:value:join:,]
++    // Same but explicitly accessing the :value property of the text field.
++    $this->assertTokens('node', ['node' => $node], [
++      'field_tags:array:entity:field_machine_name:value:join:,' => 'alpha,beta,gamma',
++    ]);
++  }
++
++  /**
++   * Tests that the join separator is respected (space, pipe, etc.).
++   */
++  public function testArrayJoinEntityFieldTokenDifferentSeparators(): void {
++    $term1 = $this->createTerm($this->vocabulary, [
++      'name' => 'Term A',
++      'field_machine_name' => [['value' => 'foo', 'format' => $this->testFormat->id()]],
++    ]);
++    $term2 = $this->createTerm($this->vocabulary, [
++      'name' => 'Term B',
++      'field_machine_name' => [['value' => 'bar', 'format' => $this->testFormat->id()]],
++    ]);
++
++    $node = Node::create([
++      'title' => 'Separator test node',
++      'type' => 'article',
++      'field_tags' => [
++        ['target_id' => $term1->id()],
++        ['target_id' => $term2->id()],
++      ],
++    ]);
++    $node->save();
++
++    $this->assertTokens('node', ['node' => $node], [
++      'field_tags:array:entity:field_machine_name:join: ' => 'foo bar',
++      'field_tags:array:entity:field_machine_name:join:|' => 'foo|bar',
++      'field_tags:array:entity:field_machine_name:value:join: ' => 'foo bar',
++      'field_tags:array:entity:field_machine_name:value:join:|' => 'foo|bar',
++    ]);
++  }
++
++  /**
++   * Tests that an empty field_tags produces no replacement.
++   */
++  public function testArrayJoinEntityFieldTokenEmptyReference(): void {
++    $node = Node::create([
++      'title' => 'Empty tags node',
++      'type' => 'article',
++    ]);
++    $node->save();
++
++    $this->assertNoTokens('node', ['node' => $node], [
++      'field_tags:array:entity:field_machine_name:join:,',
++      'field_tags:array:entity:field_machine_name:value:join:,',
++    ]);
++  }
++
++}

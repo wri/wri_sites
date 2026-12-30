@@ -1,0 +1,24 @@
+diff --git a/js/intersection-observer.js b/js/intersection-observer.js
+index 4940373..e813694 100644
+--- a/js/intersection-observer.js
++++ b/js/intersection-observer.js
+@@ -1,6 +1,5 @@
+-'use strict';
+-
+ (function (Drupal, drupalSettings) {
++  'use strict';
+ 
+   let observe = false;
+ 
+diff --git a/js/onclick.js b/js/onclick.js
+index c831f9a..f860ee2 100644
+--- a/js/onclick.js
++++ b/js/onclick.js
+@@ -1,6 +1,5 @@
+-'use strict';
+-
+ (function (Drupal) {
++  'use strict';
+   Drupal.behaviors.oembedLazyload = {
+     attach: function attach(context) {
+       var video_embeds = context.querySelectorAll('.oembed-lazyload[data-strategy="onclick"]');

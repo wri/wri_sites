@@ -1,0 +1,79 @@
+diff --git a/src/Plugin/jsonapi/FieldEnhancer/EntityShareParentIdEnhancer.php b/src/Plugin/jsonapi/FieldEnhancer/EntityShareParentIdEnhancer.php
+new file mode 100644
+index 0000000..6b16695
+--- /dev/null
++++ b/src/Plugin/jsonapi/FieldEnhancer/EntityShareParentIdEnhancer.php
+@@ -0,0 +1,73 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\entity_share\Plugin\jsonapi\FieldEnhancer;
++
++use Drupal\jsonapi_extras\Plugin\ResourceFieldEnhancerBase;
++use Shaper\Util\Context;
++
++/**
++ * Prepare paragraph serialized data value.
++ *
++ * @ResourceFieldEnhancer(
++ *   id = "entity_share_parent_id",
++ *   label = @Translation("Parent ID (Entity Share)"),
++ *   description = @Translation("Prepare paragraph parent ID to be shared."),
++ * )
++ */
++class EntityShareParentIdEnhancer extends ResourceFieldEnhancerBase {
++
++  /**
++   * {@inheritdoc}
++   */
++  protected function doTransform($data, Context $context): string {
++    // Load parent entity and return its ID.
++    if (is_string($data) && strpos($data, ':') !== FALSE) {
++      [$parent_type, $parent_uuid] = explode(':', $data);
++      try {
++        $parents = \Drupal::entityTypeManager()
++          ->getStorage($parent_type)
++          ->loadByProperties(['uuid' => $parent_uuid]);
++        if ($parents) {
++          return reset($parents)->id();
++        }
++      }
++      catch (\Exception $e) {
++        // Do nothing.
++      }
++    }
++
++    return '';
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  protected function doUndoTransform($data, Context $context): string {
++    // Load parent entity and return its type and UUID.
++    /** @var \Drupal\Core\Entity\ContentEntityInterface $entity */
++    $entity = $context->offsetGet('field_item_object')->getEntity();
++    if ($entity->hasField('parent_id') && $entity->hasField('parent_type')) {
++      $parent_type = $entity->get('parent_type')->value;
++      $parent_id = $entity->get('parent_id')->value;
++      $parent = \Drupal::entityTypeManager()
++        ->getStorage($parent_type)
++        ->load($parent_id);
++      if ($parent) {
++        return $parent_type . ':' . $parent->uuid();
++      }
++    }
++    return '';
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  public function getOutputJsonSchema() {
++    return [
++      'type' => 'string',
++    ];
++  }
++
++}

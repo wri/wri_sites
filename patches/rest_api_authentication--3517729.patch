@@ -1,0 +1,15 @@
+--- a/src/Authentication/Provider/RestAPI.php
++++ b/src/Authentication/Provider/RestAPI.php
+@@ -87,6 +87,12 @@
+       // it appears in the query string. str_contains('?_format=') was evadable
+       // by reordering query parameters (e.g. ?x=1&_format=json).
+       if ($request->query->has('_format')) {
++        // Drupal's batch progress bar calls /batch with _format=json. That is
++        // a core UI callback, not a REST resource.
++        $path = $request->getPathInfo();
++        if (preg_match('#(?:^|/)batch$#', $path)) {
++          return FALSE;
++        }
+         return TRUE;
+       }
+       return FALSE;

@@ -19,112 +19,102 @@
         "patches": {
             "drupal/claro": {
                 "Background colour of UI widgets get overridden on Ajax load. https://www.drupal.org/project/drupal/issues/3383631":
-                "https://git.drupalcode.org/project/claro/-/merge_requests/9.diff"
-            },
-            "drupal/ckeditor5_template": {
-                "Add core/ckeditor5 to the template library https://www.drupal.org/project/ckeditor5_template/issues/3645818": "https://git.drupalcode.org/project/ckeditor5_template/-/merge_requests/20.diff"
-            },
-            "drupal/ckeditor_accordion": {
-                "Depend on core/ckeditor5 instead of the removed ckeditor5/ckeditor5 library": "https://www.drupal.org/files/issues/2026-12-16/ckeditor_accordion-core-ckeditor5-dependency.patch"
+                "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/claro--3383631-mr9.patch"
             },
             "drupal/editor_advanced_link": {
-                "Depend on core/ckeditor5 instead of the removed ckeditor5/ckeditor5 libraries": "https://git.drupalcode.org/-/project/20814/uploads/76c4b3e21792b257cc230bc485cf2048/editor_advanced_link-core-ckeditor5-dependency.patch"
+                "Depend on core/ckeditor5 instead of the removed ckeditor5/ckeditor5 libraries": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/editor_advanced_link--core-ckeditor5-dependency.patch"
             },
             "drupal/core": {
-                "Dynamic Views Arguments via Tokens https://www.drupal.org/project/drupal/issues/1699378": "https://git.drupalcode.org/project/drupal/-/merge_requests/9935.diff",
-                "Hyphens and forward slashes (-/) break Views contextual filters https://www.drupal.org/node/672606": "https://www.drupal.org/files/issues/2026-11-11/core--views-contextual-filters-hyphens-slashes--672606-d11-89.patch",
-                "Views RSS feeds have validation issues https://www.drupal.org/project/drupal/issues/1337894": "https://git.drupalcode.org/project/drupal/-/merge_requests/10628.diff",
-                "Add missing enclosure to Views RSS https://www.drupal.org/node/2511878": "https://www.drupal.org/files/issues/2026-08-10/drupal-core-2511878-95_0.patch",
-                "Views Term ID has broken filters (\"All of\", \"Is none of\") and contextual filters \"allow multiple\" https://www.drupal.org/project/drupal/issues/2829178": "https://git.drupalcode.org/project/drupal/-/merge_requests/5321.patch",
-                "More link is missing in pager when using the \"Some\" pager and there are more records than shown https://www.drupal.org/project/drupal/issues/3381979": "https://www.drupal.org/files/issues/2025-06-25/3381979-more-link-is-missing-in-some-pager-when-there-are-more-records-than-shown-d11.2.0-rc2.patch",
-                "Date filter warning on exposed grouped filter operator: https://www.drupal.org/project/drupal/issues/3523476": "https://www.drupal.org/files/issues/2025-05-23/drupal-3523476-MR12211_0.patch"
+                "Dynamic Views Arguments via Tokens https://www.drupal.org/project/drupal/issues/1699378": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/core--1699378-mr9935.patch",
+                "Hyphens and forward slashes (-/) break Views contextual filters https://www.drupal.org/node/672606": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/core--672606.patch",
+                "Views RSS feeds have validation issues https://www.drupal.org/project/drupal/issues/1337894": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/core--1337894-mr10628.patch",
+                "Add missing enclosure to Views RSS https://www.drupal.org/node/2511878": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/core--2511878.patch",
+                "Views Term ID has broken filters (\"All of\", \"Is none of\") and contextual filters \"allow multiple\" https://www.drupal.org/project/drupal/issues/2829178": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/core--2829178-mr5321.patch",
+                "More link is missing in pager when using the \"Some\" pager and there are more records than shown https://www.drupal.org/project/drupal/issues/3381979": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/core--3381979.patch",
+                "Date filter warning on exposed grouped filter operator: https://www.drupal.org/project/drupal/issues/3523476": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/core--3523476.patch",
+                "Encoded base URLs cause false-positives in RequestHelper::isCleanUrl https://github.com/wri/wri_sites/issues/687 https://classic.drupal.org/project/drupal/issues/3067170": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/core--3067170-mr17653.patch"
             },
             "drupal/config_partial_export": {
-                "Support config download based on collection https://www.drupal.org/project/config_partial_export/issues/3439357": "https://git.drupalcode.org/project/config_partial_export/-/merge_requests/6.diff"
+                "Support config download based on collection https://www.drupal.org/project/config_partial_export/issues/3439357": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/config_partial_export--3439357-mr6.patch"
             },
             "drupal/config_suite": {
-                "Run automatic export on request terminate, through export transforms (config_split) https://git.drupalcode.org/project/config_suite/-/work_items/3596593": "https://git.drupalcode.org/project/config_suite/-/merge_requests/19.diff"
+                "Run automatic export on request terminate, through export transforms (config_split) https://git.drupalcode.org/project/config_suite/-/work_items/3596593": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/config_suite--3596593-mr19.patch"
             },
             "drupal/content_snippets": {
-                "Error: Cannot unset string offsets... https://www.drupal.org/project/content_snippets/issues/3268757": "https://git.drupalcode.org/issue/content_snippets-3268757/-/merge_requests/1.diff"
+                "Error: Cannot unset string offsets... https://www.drupal.org/project/content_snippets/issues/3268757": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/content_snippets--3268757-mr1.patch"
             },
             "drupal/diff": {
-                "No local tasks on compare revisions page https://www.drupal.org/project/diff/issues/2954352": "https://www.drupal.org/files/issues/2026-08-13/diff-add_local_tasks-2954352-34.patch"
+                "No local tasks on compare revisions page https://www.drupal.org/project/diff/issues/2954352": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/diff--2954352.patch"
             },
             "drupal/facets_pretty_paths": {
-                "Space appended to url outputs error https://www.drupal.org/project/facets_pretty_paths/issues/3575306": "https://git.drupalcode.org/project/facets_pretty_paths/-/merge_requests/25.diff?v=1",
-                "ViewPageController::$contextualLinks must not be accessed before initialization (Drupal 11) https://www.drupal.org/project/facets_pretty_paths/issues/3608564": "https://git.drupalcode.org/project/facets_pretty_paths/-/merge_requests/27.diff"
+                "Space appended to url outputs error https://www.drupal.org/project/facets_pretty_paths/issues/3575306": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/facets_pretty_paths--3575306-mr25.patch",
+                "ViewPageController::$contextualLinks must not be accessed before initialization (Drupal 11) https://www.drupal.org/project/facets_pretty_paths/issues/3608564": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/facets_pretty_paths--3608564-mr27.patch"
             },
             "drupal/focal_point": {
-                "On re-positioning hash, only flush image styles that use Focal Point (s3 incompatibility) https://www.drupal.org/project/focal_point/issues/3585050": "https://git.drupalcode.org/project/focal_point/-/merge_requests/56.diff"
+                "On re-positioning hash, only flush image styles that use Focal Point (s3 incompatibility) https://www.drupal.org/project/focal_point/issues/3585050": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/focal_point--3585050-mr56.patch"
             },
             "drupal/entity_embed": {
-                "Logs flooded with warning messages 'Invalid display settings encountered' https://www.drupal.org/project/entity_embed/issues/3077225": "https://www.drupal.org/files/issues/2019-12-11/3077225-10.reduce-invalid-config-logs.patch",
-                "Entity embed dialog can no longer use custom data- attributes in CKEditor 5 https://www.drupal.org/project/entity_embed/issues/3410132": "https://www.drupal.org/files/issues/2025-08-07/3410132-MR-31_support-custom-data-attribs.diff-14.patch",
-                "SEE README.md in patch folder. Drupal 10.5/11.2 compatability (tooltip broken, cannot edit embedded entities) https://www.drupal.org/project/entity_embed/issues/3531672": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/entity_embed--fix-ckeditor-icon-reference--3531672.patch"
+                "Entity embed dialog can no longer use custom data- attributes in CKEditor 5 https://www.drupal.org/project/entity_embed/issues/3410132": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/entity_embed--custom-data-attributes--3410132.patch"
             },
             "drupal/entity_share": {
-                "Call to a member function hasField() on null in SkipImported https://www.drupal.org/project/entity_share/issues/3569090": "https://git.drupalcode.org/project/entity_share/-/merge_requests/165.diff",
-                "Layout Builder import patch: https://www.drupal.org/project/entity_share/issues/3084184": "https://git.drupalcode.org/project/entity_share/-/merge_requests/96.diff?v=1",
-                "Paragraphs parent IDs are wrong https://www.drupal.org/project/entity_share/issues/3445703": "https://www.drupal.org/files/issues/2024-05-08/entity_share-parent-id-3445703-2.patch",
-                "Remove canonical link templates that have no route (list builders 500 on Drupal 11) https://www.drupal.org/project/entity_share/issues/3419256": "https://git.drupalcode.org/project/entity_share/-/merge_requests/89.diff"
+                "Call to a member function hasField() on null in SkipImported https://www.drupal.org/project/entity_share/issues/3569090": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/entity_share--3569090-mr165.patch",
+                "Layout Builder import patch: https://www.drupal.org/project/entity_share/issues/3084184": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/entity_share--3084184-mr96.patch",
+                "Paragraphs parent IDs are wrong https://www.drupal.org/project/entity_share/issues/3445703": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/entity_share--3445703.patch",
+                "Remove canonical link templates that have no route (list builders 500 on Drupal 11) https://www.drupal.org/project/entity_share/issues/3419256": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/entity_share--3419256-mr89.patch"
             },
             "drupal/layout_builder_st": {
-                "Nontranslatable custom block fields are not synchronized between translations https://www.drupal.org/project/layout_builder_st/issues/3108061": "https://git.drupalcode.org/project/layout_builder_st/-/merge_requests/33.diff"
+                "Nontranslatable custom block fields are not synchronized between translations https://www.drupal.org/project/layout_builder_st/issues/3108061": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/layout_builder_st--3108061-mr33.patch"
             },
             "drupal/metatag": {
-                "Provide field formatter to output meta tags on-page, e.g. for use with Views (D9), https://www.drupal.org/project/metatag/issues/3027873": "https://www.drupal.org/files/issues/2023-07-23/metatag-field_formatter_for_views-3027873-27.patch",
-                "Add option to allow Custom Tags to control multiple property https://www.drupal.org/project/metatag/issues/3561350": "https://git.drupalcode.org/project/metatag/-/merge_requests/249.diff"
+                "Provide field formatter to output meta tags on-page, e.g. for use with Views (D9), https://www.drupal.org/project/metatag/issues/3027873": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/metatag--3027873.patch",
+                "Add option to allow Custom Tags to control multiple property https://www.drupal.org/project/metatag/issues/3561350": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/metatag--3561350-mr249.patch"
             },
             "drupal/schema_metatag": {
-                "allow more characters in \"sameAs\" field? or convert to multivalue single fields? https://www.drupal.org/project/schema_metatag/issues/3498969": "https://git.drupalcode.org/project/schema_metatag/-/merge_requests/90.diff?v=3.1.x"
+                "allow more characters in \"sameAs\" field? or convert to multivalue single fields? https://www.drupal.org/project/schema_metatag/issues/3498969": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/schema_metatag--3498969-mr90.patch"
             },
             "drupal/oembed_lazyload": {
-                "Use strict should be inside function https://www.drupal.org/project/oembed_lazyload/issues/3475956#comment-16067120": "https://www.drupal.org/files/issues/2024-09-21/oembed_lazyload_use_strict-3475956.patch"
+                "Use strict should be inside function https://www.drupal.org/project/oembed_lazyload/issues/3475956#comment-16067120": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/oembed_lazyload--3475956.patch"
             },
             "drupal/paragraphs": {
-                "Add a parent entity token for paragraphs https://www.drupal.org/project/paragraphs/issues/3067265": "https://www.drupal.org/files/issues/2026-06-24/3084934-13_combine_3090200-22-rebase.patch"
-            },
-            "drupal/redirect": {
-                "RouteNormalizerRequestSubscriber doesn't handle encoded urls https://www.drupal.org/project/redirect/issues/3067438": "https://git.drupalcode.org/project/redirect/-/merge_requests/206.diff"
+                "Add a parent entity token for paragraphs https://www.drupal.org/project/paragraphs/issues/3067265": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/paragraphs--3067265.patch"
             },
             "drupal/rest_api_authentication": {
-                "MISSING_AUTHORIZATION_HEADER on batch https://www.drupal.org/project/rest_api_authentication/issues/3517729": "https://www.drupal.org/files/issues/2026-09-24/rest_api_authentication-3517729-5.patch"
+                "MISSING_AUTHORIZATION_HEADER on batch https://www.drupal.org/project/rest_api_authentication/issues/3517729": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/rest_api_authentication--3517729.patch"
             },
             "drupal/simple_recaptcha": {
-                "reCAPTCHA v3 fails on AJAX forms after the first on a page: https://www.drupal.org/project/simple_recaptcha/issues/3197243": "https://git.drupalcode.org/project/simple_recaptcha/-/merge_requests/29.diff"
+                "reCAPTCHA v3 fails on AJAX forms after the first on a page: https://www.drupal.org/project/simple_recaptcha/issues/3197243": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/simple_recaptcha--3197243-mr29.patch"
             },
             "drupal/smart_date": {
-                "SmartDateNormalizer breaks per-property timestamp denormalization, dates import as 1 via Entity Share https://www.drupal.org/project/smart_date/issues/3544983": "https://git.drupalcode.org/project/smart_date/-/merge_requests/184.diff"
+                "SmartDateNormalizer breaks per-property timestamp denormalization, dates import as 1 via Entity Share https://www.drupal.org/project/smart_date/issues/3544983": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/smart_date--3544983-mr184.patch"
             },
             "drupal/token": {
-                "Add a [current-page:object:?] dynamic token https://www.drupal.org/project/token/issues/919760": "https://www.drupal.org/files/issues/2026-11-02/token-current_page_object_tokens-1-18-0-919760.patch",
-                "Provide array of primitive property values on multivalue field https://www.drupal.org/project/token/issues/3115486": "https://git.drupalcode.org/project/token/-/merge_requests/114.diff"
+                "Add a [current-page:object:?] dynamic token https://www.drupal.org/project/token/issues/919760": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/token--919760.patch",
+                "Provide array of primitive property values on multivalue field https://www.drupal.org/project/token/issues/3115486": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/token--3115486-mr114.patch"
             },
             "drupal/views_bulk_edit": {
-                "Fix Required fields to really not be required https://www.drupal.org/node/3024419": "https://www.drupal.org/files/issues/2024-01-10/views_bulk_edit-3024419-fix_required_fields-57.patch"
+                "Fix Required fields to really not be required https://www.drupal.org/node/3024419": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/views_bulk_edit--3024419.patch"
             },
             "drupal/viewfield": {
-                "View title is HTML-double-encoded when shown via the field label (e.g. &amp; becomes &amp;amp;) https://www.drupal.org/project/viewfield/issues/3619319": "https://git.drupalcode.org/project/viewfield/-/merge_requests/26.diff"
+                "View title is HTML-double-encoded when shown via the field label (e.g. &amp; becomes &amp;amp;) https://www.drupal.org/project/viewfield/issues/3619319": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/viewfield--3619319-mr26.patch"
             },
             "drupal/views_extras": {
-                "Why does Views Extras require Drupal_Visitors to be part of the cookie name? https://www.drupal.org/project/views_extras/issues/3054202" : "https://www.drupal.org/files/issues/2024-01-03/3054202-11.patch",
-                "Automated Drupal 11 compatibility fixes https://www.drupal.org/project/views_extras/issues/3435460 (committed to 3.x, not released)": "https://git.drupalcode.org/project/views_extras/-/commit/357d342dc3b44d7993b61f2c2f0e98919dcce84f.diff"
+                "Why does Views Extras require Drupal_Visitors to be part of the cookie name? https://www.drupal.org/project/views_extras/issues/3054202" : "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/views_extras--3054202.patch",
+                "Automated Drupal 11 compatibility fixes https://www.drupal.org/project/views_extras/issues/3435460 (committed to 3.x, not released)": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/views_extras--3435460.patch"
             },
             "drupal/dblog_persistent": {
                 "Drupal 11 core_version_requirement (no D11 release or upstream issue yet)": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/dblog_persistent--d11-compatibility.patch"
             },
             "drupal/entity_share_cron": {
-                "Drupal 11 compatibility https://www.drupal.org/project/entity_share_cron/issues/3430244 (bot MR !13 targets 3.0.x-dev and does not apply to 3.0.2)": "https://git.drupalcode.org/project/entity_share_cron/-/merge_requests/13.diff"
+                "Drupal 11 compatibility https://www.drupal.org/project/entity_share_cron/issues/3430244 (bot MR !13 targets 3.0.x-dev and does not apply to 3.0.2)": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/entity_share_cron--3430244-mr13.patch"
             },
             "drupal/twitter_api_block": {
                 "Drupal 11 core_version_requirement (no D11 release or upstream issue yet)": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/twitter_api_block--d11-compatibility.patch"
             },
             "drupal/layout_builder_modal": {
-                "incompatibility with layout_builder_st, contextual links broken https://www.drupal.org/project/layout_builder_modal/issues/3133695": "https://www.drupal.org/files/issues/2022-12-15/3133695-13.patch"
+                "incompatibility with layout_builder_st, contextual links broken https://www.drupal.org/project/layout_builder_modal/issues/3133695": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/layout_builder_modal--3133695.patch"
             },
             "drupal/webform": {
-                "[Webform 6.2.3] Element autocomplete does not validate against list of options https://www.drupal.org/project/webform/issues/3463864": "https://git.drupalcode.org/project/webform/-/merge_requests/493.diff?date=2024-07-16"
+                "[Webform 6.2.3] Element autocomplete does not validate against list of options https://www.drupal.org/project/webform/issues/3463864": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/webform--3463864-mr493.patch"
             }
         },
         "drupal-scaffold": {
@@ -183,7 +173,7 @@
         "drupal/block_list_override": "^1.0",
         "drupal/cer": "^5.0@beta",
         "drupal/ckeditor5_template": "^1.0",
-        "drupal/ckeditor_accordion": "^2.0",
+        "drupal/ckeditor_accordion": "^2.3",
         "drupal/claro": "^3.0",
         "drupal/classy": "^2.0",
         "drupal/cloudflare": "^2.0@beta",
@@ -200,7 +190,7 @@
         "drupal/element_class_formatter": "^2.0@beta",
         "drupal/entity_browser": "^2.6",
         "drupal/entity_class_formatter": "^2.0",
-        "drupal/entity_embed": "1.7",
+        "drupal/entity_embed": "^1.9",
         "drupal/entity_share_cron": "3.0.x-dev",
         "drupal/entity_usage": "^2.0@beta",
         "drupal/facets": "^3.0",
@@ -290,5 +280,11 @@
         "drupal/devel": "*",
         "drupal/field_tools": "*",
         "drupal/stage_file_proxy": "*"
+    },
+    "scripts": {
+        "refresh-patches": "php scripts/refresh-patches.php"
+    },
+    "scripts-descriptions": {
+        "refresh-patches": "Re-download patches/ from the upstream URLs in patches/sources.json. Pass -- --check to only report drift."
     }
 }

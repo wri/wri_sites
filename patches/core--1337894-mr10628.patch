@@ -1,0 +1,68 @@
+diff --git a/core/modules/views/src/Plugin/views/style/Rss.php b/core/modules/views/src/Plugin/views/style/Rss.php
+index 23d2307b39096dc801c2f6a276df104bc021f6ae..825b793bc407554c4f27b72e6b31815f2914f887 100644
+--- a/core/modules/views/src/Plugin/views/style/Rss.php
++++ b/core/modules/views/src/Plugin/views/style/Rss.php
+@@ -99,7 +99,19 @@ public function buildOptionsForm(&$form, FormStateInterface $form_state) {
+    *   A render array.
+    */
+   protected function getChannelElements() {
+-    return [];
++    $url = $this->view->hasUrl() ? $this->view->getUrl()->setAbsolute()->toString() : '';
++    return [
++      [
++        'namespace' => ['xmlns:atom' => 'http://www.w3.org/2005/Atom'],
++        '#type' => 'html_tag',
++        '#tag' => 'atom:link',
++        '#attributes' => [
++          'href' => $url,
++          'rel' => 'self',
++          'type' => 'application/rss+xml',
++        ],
++      ],
++    ];
+   }
+ 
+   /**
+@@ -130,9 +142,12 @@ public function render() {
+     // Fetch any additional elements for the channel and merge in their
+     // namespaces.
+     $this->channel_elements = $this->getChannelElements();
+-    foreach ($this->channel_elements as $element) {
++    foreach ($this->channel_elements as &$element) {
+       if (isset($element['namespace'])) {
+         $this->namespaces = array_merge($this->namespaces, $element['namespace']);
++        // Remove namespace from the channel element render array as it has been
++        // merged into the RSS namespaces.
++        unset($element['namespace']);
+       }
+     }
+ 
+diff --git a/core/modules/views/tests/src/Functional/Plugin/DisplayFeedTest.php b/core/modules/views/tests/src/Functional/Plugin/DisplayFeedTest.php
+index 0387b7bcce8b2cd93f1804a227f16f4f0ed723f7..0efe27f44f43085d2d1de803da35fc053edb46c7 100644
+--- a/core/modules/views/tests/src/Functional/Plugin/DisplayFeedTest.php
++++ b/core/modules/views/tests/src/Functional/Plugin/DisplayFeedTest.php
+@@ -70,6 +70,7 @@ public function testFeedOutput(): void {
+       ],
+     ]);
+     $node_link = $node->toUrl()->setAbsolute()->toString();
++    $view = $this->container->get('entity_type.manager')->getStorage('view')->load('test_display_feed');
+ 
+     // Test the site name setting.
+     $site_name = $this->randomMachineName();
+@@ -80,12 +81,15 @@ public function testFeedOutput(): void {
+     $this->assertEquals($site_name, $this->getSession()->getDriver()->getText('//channel/title'));
+     $this->assertEquals($frontpage_url, $this->getSession()->getDriver()->getText('//channel/link'));
+     $this->assertEquals('Copyright 2019 Dries Buytaert', $this->getSession()->getDriver()->getText('//channel/copyright'));
++    // Get executable and ensure its initialized.
++    $executable = $view->getExecutable();
++    $executable->initDisplay();
++    $this->assertEquals($executable->getUrl(NULL, 'feed_1')->setAbsolute()->toString(), $this->getSession()->getDriver()->getAttribute('//channel/atom:link[@rel="self"]', 'href'));
+     $this->assertEquals($node_title, $this->getSession()->getDriver()->getText('//item/title'));
+     $this->assertEquals($node_link, $this->getSession()->getDriver()->getText('//item/link'));
+     // Verify HTML is properly escaped in the description field.
+     $this->assertSession()->responseContains('&lt;p&gt;A paragraph&lt;/p&gt;');
+ 
+-    $view = $this->container->get('entity_type.manager')->getStorage('view')->load('test_display_feed');
+     $display = &$view->getDisplay('feed_1');
+     $display['display_options']['sitename_title'] = 0;
+     $view->save();

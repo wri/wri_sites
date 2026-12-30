@@ -1,0 +1,12 @@
+diff --git a/claro.libraries.yml b/claro.libraries.yml
+index 1f9764c8f4aca62ae8d864a4853b1ff630131290..025b1822208f6317a526d1ce4633c688dd952e9b 100644
+--- a/claro.libraries.yml
++++ b/claro.libraries.yml
+@@ -137,6 +137,7 @@ claro.drupal.dialog:
+   css:
+     theme:
+       css/components/dialog.css: {}
++      css/components/button.css: {}
+   dependencies:
+     - claro/variables
+     - claro/claro.jquery.ui

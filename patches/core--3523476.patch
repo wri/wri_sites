@@ -1,0 +1,32 @@
+From cec0169d7fca145e3aef0c9317ce49764091596d Mon Sep 17 00:00:00 2001
+From: Maciek Gugala <maciek@gugala.net>
+Date: Fri, 23 May 2025 12:19:24 +0200
+Subject: [PATCH] Issue #3523476 by gugalamaciek: Date filter shows warning
+ regarding exposed operator in views exposed grouped filter
+
+---
+ core/modules/views/src/Plugin/views/filter/Date.php | 8 ++++++--
+ 1 file changed, 6 insertions(+), 2 deletions(-)
+
+diff --git a/core/modules/views/src/Plugin/views/filter/Date.php b/core/modules/views/src/Plugin/views/filter/Date.php
+index 3725281cad2c..2657ba9639c5 100644
+--- a/core/modules/views/src/Plugin/views/filter/Date.php
++++ b/core/modules/views/src/Plugin/views/filter/Date.php
+@@ -152,8 +152,12 @@ public function acceptExposedInput($input) {
+ 
+     // Don't filter if value(s) are empty.
+     $operators = $this->operators();
+-    if (!empty($this->options['expose']['use_operator']) && !empty($this->options['expose']['operator_id'])) {
+-      $operator = $input[$this->options['expose']['operator_id']];
++    if (isset($this->options['expose']['use_operator'])
++      && !empty($this->options['expose']['use_operator'])
++      && isset($this->options['expose']['operator_id'])
++      && !empty($this->options['expose']['operator_id'])
++    ) {
++      $operator = $input[$this->options['expose']['operator_id']] ?? $this->operator;
+     }
+     else {
+       $operator = $this->operator;
+-- 
+GitLab
+

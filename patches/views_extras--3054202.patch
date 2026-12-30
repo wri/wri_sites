@@ -1,0 +1,61 @@
+diff --git a/src/Plugin/views/argument_default/Cookie.php b/src/Plugin/views/argument_default/Cookie.php
+index c320e4e..68d0366 100644
+--- a/src/Plugin/views/argument_default/Cookie.php
++++ b/src/Plugin/views/argument_default/Cookie.php
+@@ -87,6 +87,7 @@ class Cookie extends ArgumentDefaultPluginBase implements CacheableDependencyInt
+    */
+   protected function defineOptions() {
+     $options = parent::defineOptions();
++    $options['use_raw_cookie_value'] = array('default' => TRUE);
+     $options['cookie_key'] = ['default' => ''];
+     $options['fallback_value'] = ['default' => FALSE];
+ 
+@@ -104,6 +105,12 @@ class Cookie extends ArgumentDefaultPluginBase implements CacheableDependencyInt
+       '#default_value' => $this->options['cookie_key'],
+       '#description' => $this->t('Key of Cookie variable, e.g. for $_COOKIE["key"], the key would be "key".'),
+     ];
++    $form['use_raw_cookie_key'] = array(
++      '#type' => 'checkbox',
++      '#title' => $this->t('Use raw cookie key value'),
++      '#default_value' => $this->options['use_raw_cookie_key'],
++      '#description' => $this->t('Use the raw cookie value key, as a default \'Drupal_visitor\' is prepended to the key value.'),
++    );
+     $form['fallback_value'] = [
+       '#type' => 'textfield',
+       '#title' => $this->t('If cookie variable is not set, what should be the fallback value.'),
+@@ -123,11 +130,18 @@ class Cookie extends ArgumentDefaultPluginBase implements CacheableDependencyInt
+    * {@inheritdoc}
+    */
+   public function getArgument() {
+-    if (!empty($key = $this->options['cookie_key']) && !empty($_COOKIE['Drupal_visitor_' . $key])) {
+-      return $_COOKIE['Drupal_visitor_' . $key];
++    $value = '';
++
++    if (!empty($key = trim($this->options['cookie_key']))) {
++      if (empty($this->options['use_raw_cookie_key'])) {
++        $key = 'Drupal_visitor_' . $key;
++      }
++      if (!empty($_COOKIE[$key])) {
++        return $_COOKIE[$key];
++      }
+     }
+ 
+-    if (!empty($value = $this->options['fallback_value'])) {
++    if (!empty($value = trim($this->options['fallback_value']))) {
+       return $this->token->replace($value, ['user' => $this->currentUser]);
+     }
+ 
+@@ -145,9 +159,10 @@ class Cookie extends ArgumentDefaultPluginBase implements CacheableDependencyInt
+    * {@inheritdoc}
+    */
+   public function getCacheContexts() {
+-    $cookie = $this->options['cookie_key'];
+-    $cookie = 'Drupal_visitor_' . $cookie;
++    $cookie = trim($this->options['cookie_key']);
++    if (empty($this->options['use_raw_cookie_key'])) {
++      $cookie = 'Drupal_visitor_' . $cookie;
++    }
+     return ['cookies:' . $cookie];
+   }
+-
+ }

@@ -1,0 +1,483 @@
+diff --git a/modules/entity_share_client/config/schema/import_config.schema.yml b/modules/entity_share_client/config/schema/import_config.schema.yml
+index 6adc3ed698731b1c6e640278e5f399a999917937..6ba15dc3ffd33499993188c5e3d033c460fba2c1 100644
+--- a/modules/entity_share_client/config/schema/import_config.schema.yml
++++ b/modules/entity_share_client/config/schema/import_config.schema.yml
+@@ -70,6 +70,9 @@ entity_share_client.plugin.import_processor_configuration.language_fallback:
+       type: boolean
+       label: 'If the selected language should be applied, nevertheless of existing language'
+ 
++entity_share_client.plugin.import_processor_configuration.layout_builder:
++  type: entity_share_client.plugin.import_processor_configuration.entity_reference
++
+ entity_share_client.plugin.import_processor_configuration.link_internal_content_importer:
+   type: entity_share_client.plugin.import_processor_configuration.entity_reference
+ 
+diff --git a/modules/entity_share_client/src/Plugin/EntityShareClient/Processor/BookStructureImporter.php b/modules/entity_share_client/src/Plugin/EntityShareClient/Processor/BookStructureImporter.php
+index b7ca55c6baf5f77f0813ee49d9d775730e62e134..dc5c9485c24be5fc8e88541d19ac48f7ac23aa92 100644
+--- a/modules/entity_share_client/src/Plugin/EntityShareClient/Processor/BookStructureImporter.php
++++ b/modules/entity_share_client/src/Plugin/EntityShareClient/Processor/BookStructureImporter.php
+@@ -97,7 +97,7 @@ class BookStructureImporter extends ImportProcessorReferencePluginBase {
+         }
+       }
+ 
+-      $runtime_import_context->setBook($book['nid__uuid'], $book);
++      $runtime_import_context->setData($book['nid__uuid'], $book);
+     }
+   }
+ 
+@@ -105,7 +105,7 @@ class BookStructureImporter extends ImportProcessorReferencePluginBase {
+    * {@inheritdoc}
+    */
+   public function postEntitySave(RuntimeImportContext $runtime_import_context, ContentEntityInterface $processed_entity): void {
+-    $book = $runtime_import_context->getBook($processed_entity->uuid());
++    $book = $runtime_import_context->getData($processed_entity->uuid());
+     if (empty($book)) {
+       return;
+     }
+diff --git a/modules/entity_share_client/src/Plugin/EntityShareClient/Processor/LayoutBuilder.php b/modules/entity_share_client/src/Plugin/EntityShareClient/Processor/LayoutBuilder.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..98a3b7ad1620c1e8274d352fcff0d5e34b9f4686
+--- /dev/null
++++ b/modules/entity_share_client/src/Plugin/EntityShareClient/Processor/LayoutBuilder.php
+@@ -0,0 +1,239 @@
++<?php
++
++namespace Drupal\entity_share_client\Plugin\EntityShareClient\Processor;
++
++use Drupal\block_content\BlockContentInterface;
++use Drupal\Component\Utility\UrlHelper;
++use Drupal\Core\Entity\ContentEntityInterface;
++use Drupal\Core\Plugin\PluginFormInterface;
++use Drupal\entity_share_client\RuntimeImportContext;
++use Symfony\Component\DependencyInjection\ContainerInterface;
++
++/**
++ * Handle layout builder.
++ *
++ * @ImportProcessor(
++ *   id = "layout_builder",
++ *   label = @Translation("Layout Builder"),
++ *   description = @Translation("Import entities from Layout builder fields. Require the 'Layout Builder (Entity Share)' field enhancer enabled on both client and server websites."),
++ *   stages = {
++ *     "prepare_importable_entity_data" = 20,
++ *     "post_entity_save" = 0,
++ *   },
++ *   locked = false,
++ * )
++ */
++class LayoutBuilder extends EntityReference implements PluginFormInterface {
++
++  /**
++   * The inline block usage.
++   *
++   * @var \Drupal\layout_builder\InlineBlockUsageInterface|null
++   */
++  protected $inlineBlockUsage;
++
++  /**
++   * The Entity import state information service.
++   *
++   * @var \Drupal\entity_share_client\Service\StateInformationInterface
++   */
++  protected $stateInformation;
++
++  /**
++   * {@inheritdoc}
++   */
++  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
++    $instance = parent::create($container, $configuration, $plugin_id, $plugin_definition);
++    // layout_builder may not be installed, but inline_block.usage and this entire processor depends on layout_builder,
++    // so silently drop it to avoid crashing when all processors are loaded and instantiated.
++    $instance->inlineBlockUsage = $container->has('inline_block.usage') ? $container->get('inline_block.usage') : NULL;
++    $instance->stateInformation = $container->get('entity_share_client.state_information');
++    return $instance;
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  public function prepareImportableEntityData(RuntimeImportContext $runtime_import_context, array &$entity_json_data) {
++    // Tempstore the entity json data.
++    $uuid = $entity_json_data['id'];
++    $langcode = $entity_json_data['attributes']['langcode'] ?? '';
++    $runtime_import_context->setData("$uuid-$langcode", $entity_json_data);
++
++    // Process layout builder.
++    $this->processLayoutBuilder($entity_json_data, function ($component) use ($runtime_import_context) {
++      // Import and wire up the component content entity.
++      $jsonapi = $component['configuration']['jsonapi'] ?? '';
++
++      if (UrlHelper::isValid($jsonapi)) {
++        $this->importUrl($runtime_import_context, $jsonapi);
++      }
++
++      $entity = $this->getEntity($component['configuration']);
++
++      if ($entity instanceof BlockContentInterface && $this->isInlineBlockComponent($component['configuration'])) {
++        // Overwrite block revision id in Layout builder.
++        $component['configuration']['block_revision_id'] = $entity->updateLoadedRevisionId()->getLoadedRevisionId();
++      }
++
++      return $component;
++    });
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  public function postEntitySave(RuntimeImportContext $runtime_import_context, ContentEntityInterface $processed_entity) {
++    $uuid = $processed_entity->uuid();
++    $langcode = $processed_entity->language()->getId();
++    $entity_json_data = $runtime_import_context->getData("$uuid-$langcode");
++
++    // Process layout builder.
++    $this->processLayoutBuilder($entity_json_data, function ($component) use ($processed_entity) {
++      $entity = $this->getEntity($component['configuration']);
++
++      if ($entity instanceof BlockContentInterface && !$entity->isReusable()) {
++        // Register inline block usage.
++        $this->inlineBlockUsage->addUsage($entity->id(), $processed_entity);
++      }
++
++      return $component;
++    });
++  }
++
++  /**
++   * Process layout builder.
++   *
++   * @param array $entity_json_data
++   *   The entity json data.
++   * @param $component_callback
++   *   The component callback.
++   */
++  protected function processLayoutBuilder(array &$entity_json_data, $component_callback) {
++    if (empty($entity_json_data['attributes']['layout_builder__layout'])) {
++      return;
++    }
++
++    foreach ($entity_json_data['attributes']['layout_builder__layout'] as &$section) {
++      if (empty($section['components'])) {
++        continue;
++      }
++
++      foreach ($section['components'] as $key => &$component) {
++        $configuration = $component['configuration'] ?? [];
++
++        if ($this->shouldDropEntityBackedComponent($configuration)) {
++          unset($section['components'][$key]);
++          continue;
++        }
++
++        $component = $component_callback($component);
++      }
++    }
++  }
++
++  /**
++   * Get the entity.
++   *
++   * @param array $configuration
++   *   The component configuration.
++   *
++   * @return \Drupal\Core\Entity\EntityInterface|\Drupal\Core\Entity\EntityInterface[]|NULL
++   *   The entity.
++   */
++  protected function getEntity(array $configuration) {
++    $entity = NULL;
++
++    if ($this->isInlineBlockComponent($configuration) || $this->isBlockContentComponent($configuration)) {
++      $block_content_storage = $this->entityTypeManager->getStorage('block_content');
++      $uuid = $this->getBlockContentUuid($configuration);
++
++      if ($uuid === NULL) {
++        return NULL;
++      }
++
++      $import_status = $this->stateInformation->getImportStatusByParameters($uuid, 'block_content');
++      if ($import_status) {
++        $entity = $import_status->hasField('entity_revision') && !$import_status->get('entity_revision')->isEmpty() ?
++          $block_content_storage->loadRevision($import_status->get('entity_revision')->value) :
++          $block_content_storage->load($import_status->get('entity_id')->value);
++      }
++      else {
++        $entity = $block_content_storage->loadByProperties(['uuid' => $uuid]);
++        $entity = reset($entity) ?: NULL;
++      }
++    }
++    // @todo other content entities to support?
++    return $entity;
++  }
++
++  /**
++   * Whether or not the the component has an inline_block entity.
++   *
++   * @param array $configuration
++   *   The layout builder component configuration.
++   *
++   * @return bool
++   *   If the component has an inline_block entity.
++   */
++  protected function isInlineBlockComponent(array $configuration) {
++    return str_starts_with($configuration['id'] ?? '', 'inline_block:');
++  }
++
++  /**
++   * Whether or not the the component has a reusable block_content entity.
++   *
++   * @param array $configuration
++   *   The layout builder component configuration.
++   *
++   * @return bool
++   *   If the component has a reusable block_content entity.
++   */
++  protected function isBlockContentComponent(array $configuration) {
++    return str_starts_with($configuration['id'] ?? '', 'block_content:');
++  }
++
++  /**
++   * Whether or not the an entity-backed component should be dropped.
++   *
++   * @param array $configuration
++   *   The layout builder component configuration.
++   *
++   * @return bool
++   *   If the component should be dropped.
++   */
++  protected function shouldDropEntityBackedComponent(array $configuration) {
++    if ($this->isInlineBlockComponent($configuration)) {
++      return empty($configuration['block_revision_id']);
++    }
++
++    if ($this->isBlockContentComponent($configuration)) {
++      return empty($configuration['jsonapi']) && $this->getEntity($configuration) === NULL;
++    }
++
++    return FALSE;
++  }
++
++  /**
++   * Gets the block_content UUID from component configuration.
++   *
++   * @param array $configuration
++   *   The layout builder component configuration.
++   *
++   * @return string|null
++   *   The block_content UUID.
++   */
++  protected function getBlockContentUuid(array $configuration) {
++    if (!empty($configuration['uuid'])) {
++      return $configuration['uuid'];
++    }
++
++    if ($this->isBlockContentComponent($configuration)) {
++      [, $uuid] = explode(':', $configuration['id'], 2);
++      return $uuid;
++    }
++
++    return NULL;
++  }
++
++}
+diff --git a/modules/entity_share_client/src/RuntimeImportContext.php b/modules/entity_share_client/src/RuntimeImportContext.php
+index 781af6bd934d3301b995e3ec5783175dacae9a65..a5afe27cc742b5214fb07e08e887fff3dd63f434 100644
+--- a/modules/entity_share_client/src/RuntimeImportContext.php
++++ b/modules/entity_share_client/src/RuntimeImportContext.php
+@@ -108,11 +108,11 @@ class RuntimeImportContext {
+   protected $entitiesMarkedForImport = [];
+ 
+   /**
+-   * The list of books that got processed.
++   * Temporary storage for data being imported.
+    *
+    * @var array
+    */
+-  protected $books = [];
++  protected $data = [];
+ 
+   /**
+    * Getter.
+@@ -455,26 +455,26 @@ class RuntimeImportContext {
+   /**
+    * Getter.
+    *
+-   * @param string $uuid
+-   *   The UUID of the imported book content.
++   * @param string $key
++   *   The unique key of the imported data structure to fetch.
+    *
+    * @return array
+-   *   The book structure if existing.
++   *   The data structure if existing.
+    */
+-  public function getBook(string $uuid): array {
+-    return $this->books[$uuid] ?? [];
++  public function getData(string $key): array {
++    return $this->data[$key] ?? [];
+   }
+ 
+   /**
+    * Setter.
+    *
+-   * @param string $uuid
+-   *   The UUID of the imported book content.
++   * @param string $key
++   *   A unique key to identify the imported data structure.
+    * @param array $book
+-   *   The book structure as provided by JSON:API Book module.
++   *   The data structure to be imported.
+    */
+-  public function setBook(string $uuid, array $book): void {
+-    $this->books[$uuid] = $book;
++  public function setData(string $key, array $data): void {
++    $this->data[$key] = $data;
+   }
+ 
+ }
+diff --git a/src/Plugin/jsonapi/FieldEnhancer/EntityShareLayoutBuilderEnhancer.php b/src/Plugin/jsonapi/FieldEnhancer/EntityShareLayoutBuilderEnhancer.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..358727d07895ce42fbc9d63017b2609590d4e76b
+--- /dev/null
++++ b/src/Plugin/jsonapi/FieldEnhancer/EntityShareLayoutBuilderEnhancer.php
+@@ -0,0 +1,141 @@
++<?php
++
++namespace Drupal\entity_share\Plugin\jsonapi\FieldEnhancer;
++
++use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
++use Drupal\Core\Url;
++use Drupal\jsonapi_extras\Plugin\ResourceFieldEnhancerBase;
++use Shaper\Util\Context;
++use Symfony\Component\DependencyInjection\ContainerInterface;
++
++/**
++ * Prepare layout builder serialized data value.
++ *
++ * @package Drupal\entity_share\Plugin\jsonapi\FieldEnhancer
++ *
++ * @ResourceFieldEnhancer(
++ *   id = "entity_share_layout_builder",
++ *   label = @Translation("Layout Builder (Entity Share)"),
++ *   description = @Translation("Prepare layout builder field value to be shared."),
++ * )
++ */
++class EntityShareLayoutBuilderEnhancer extends ResourceFieldEnhancerBase implements ContainerFactoryPluginInterface {
++
++  /**
++   * The entity type manager.
++   *
++   * @var \Drupal\Core\Entity\EntityTypeManagerInterface
++   */
++  protected $entityTypeManager;
++
++  /**
++   * {@inheritdoc}
++   */
++  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
++    $instance = new static($configuration, $plugin_id, $plugin_definition);
++    $instance->entityTypeManager = $container->get('entity_type.manager');
++    return $instance;
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  protected function doTransform($data, Context $context) {
++    if (!isset($data['section'])) {
++      $data = ['section' => $data];
++    }
++
++    if (empty($data['section']['components'])) {
++      return $data;
++    }
++
++    // Remove jsonapi url.
++    foreach ($data['section']['components'] as &$component) {
++      if (isset($component['configuration']['jsonapi'])) {
++        unset($component['configuration']['jsonapi']);
++      }
++    }
++
++    return $data;
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  protected function doUndoTransform($data, Context $context) {
++    // Add jsonapi url.
++    foreach ($data['components'] as &$component) {
++      $entity = $this->getEntity($component['configuration']);
++
++      if (!$entity) {
++        continue;
++      }
++
++      $route_name = sprintf('jsonapi.%s--%s.individual', $entity->getEntityTypeId(), $entity->bundle());
++
++      if (!isset($component['configuration']['uuid'])) {
++        $component['configuration']['uuid'] = $entity->uuid();
++      }
++
++      try {
++        $content_url = Url::fromRoute($route_name, ['entity' => $entity->uuid()])
++          ->setOption('language', $entity->language())
++          ->setOption('absolute', TRUE);
++        $component['configuration']['jsonapi'] = $content_url->toString();
++      }
++      catch (\Exception $e) {
++        // Do nothing.
++      }
++    }
++
++    return $data;
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  public function getOutputJsonSchema() {
++    return [
++      'type' => 'object',
++    ];
++  }
++
++  /**
++   * Loads the content entity.
++   *
++   * @return \Drupal\Core\Entity\ContentEntityInterface|null
++   *   The block content entity.
++   *
++   * @see \Drupal\layout_builder\Plugin\Block\InlineBlock::getEntity()
++   */
++  protected function getEntity($configuration) {
++    $entity = NULL;
++
++    $id = $configuration['id'] ?? '';
++
++    // Inline block.
++    if (str_starts_with($id, 'inline_block:')) {
++      if (!empty($configuration['block_serialized'])) {
++        $entity = unserialize($configuration['block_serialized']);
++      }
++      elseif (!empty($configuration['block_revision_id'])) {
++        $entity = $this->entityTypeManager->getStorage('block_content')
++          ->loadRevision($configuration['block_revision_id']);
++      }
++      elseif (isset($configuration['type'], $configuration['uuid'])) {
++        $block_contents = $this->entityTypeManager->getStorage('block_content')
++          ->loadByProperties(['uuid' => $configuration['uuid']]);
++        $entity = reset($block_contents) ?: NULL;
++      }
++    }
++    elseif (str_starts_with($id, 'block_content:')) {
++      [, $uuid] = explode(':', $id, 2);
++      $block_contents = $this->entityTypeManager->getStorage('block_content')
++        ->loadByProperties(['uuid' => $uuid]);
++      $entity = reset($block_contents) ?: NULL;
++    }
++    // @todo other content entities to support?
++    return $entity;
++  }
++
++}

@@ -1,0 +1,121 @@
+diff --git a/src/Controller/FocalPointPreviewController.php b/src/Controller/FocalPointPreviewController.php
+index 131657450cc5ff3bafb5b7b5356b550e56d47a33..8c861dc192a2ab19b966848e8a8ac10ef0ff1d7f 100644
+--- a/src/Controller/FocalPointPreviewController.php
++++ b/src/Controller/FocalPointPreviewController.php
+@@ -121,7 +121,9 @@ class FocalPointPreviewController extends ControllerBase {
+     // flush the old one. This should not be a performance hit since there is
+     // no good reason for anyone to preview an image unless they are changing
+     // the focal point value.
+-    image_path_flush($image->getSource());
++    foreach ($styles as $style) {
++      $style->flush($image->getSource());
++    }
+ 
+     $derivative_images = [];
+     $derivative_image_note = '';
+diff --git a/tests/src/Kernel/FocalPointPreviewFlushTest.php b/tests/src/Kernel/FocalPointPreviewFlushTest.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..dfdee4deee3f070d9f0291ad76bf28553941d1be
+--- /dev/null
++++ b/tests/src/Kernel/FocalPointPreviewFlushTest.php
+@@ -0,0 +1,100 @@
++<?php
++
++namespace Drupal\Tests\focal_point\Kernel;
++
++use Drupal\file\Entity\File;
++use Drupal\focal_point\Controller\FocalPointPreviewController;
++use Drupal\image\Entity\ImageStyle;
++use Drupal\KernelTests\KernelTestBase;
++use Drupal\Tests\TestFileCreationTrait;
++use PHPUnit\Framework\Attributes\Group;
++use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
++
++/**
++ * Tests that the focal point preview only flushes focal point styles.
++ *
++ * @group focal_point
++ */
++#[Group('focal_point')]
++#[RunTestsInSeparateProcesses]
++class FocalPointPreviewFlushTest extends KernelTestBase {
++
++  use TestFileCreationTrait;
++
++  /**
++   * {@inheritdoc}
++   */
++  protected static $modules = [
++    'system',
++    'field',
++    'user',
++    'file',
++    'image',
++    'crop',
++    'focal_point',
++  ];
++
++  /**
++   * {@inheritdoc}
++   */
++  protected function setUp(): void {
++    parent::setUp();
++
++    $this->installConfig(['system', 'focal_point']);
++    $this->installEntitySchema('user');
++    $this->installEntitySchema('file');
++    $this->installSchema('file', ['file_usage']);
++    $this->installEntitySchema('crop');
++  }
++
++  /**
++   * Tests that preview flushes only the focal point style derivative.
++   */
++  public function testPreviewFlushesOnlyFocalPointStyles(): void {
++    $file_values = (array) current($this->getTestFiles('image'));
++    $file = File::create($file_values);
++    $file->save();
++    $source = $file->getFileUri();
++
++    $focal_point_style = ImageStyle::create([
++      'name' => 'focal_point_style',
++      'label' => 'Focal point style',
++    ]);
++    $focal_point_style->addImageEffect([
++      'id' => 'focal_point_scale_and_crop',
++      'data' => [
++        'width' => 100,
++        'height' => 100,
++        'crop_type' => 'focal_point',
++      ],
++    ]);
++    $focal_point_style->save();
++
++    $plain_style = ImageStyle::create([
++      'name' => 'plain_style',
++      'label' => 'Plain style',
++    ]);
++    $plain_style->addImageEffect([
++      'id' => 'image_scale',
++      'data' => [
++        'width' => 100,
++        'height' => 100,
++      ],
++    ]);
++    $plain_style->save();
++
++    $focal_point_derivative = $focal_point_style->buildUri($source);
++    $plain_derivative = $plain_style->buildUri($source);
++    $focal_point_style->createDerivative($source, $focal_point_derivative);
++    $plain_style->createDerivative($source, $plain_derivative);
++    $this->assertFileExists($focal_point_derivative);
++    $this->assertFileExists($plain_derivative);
++
++    $controller = FocalPointPreviewController::create($this->container);
++    $controller->content($file->id(), '50x50');
++
++    $this->assertFileDoesNotExist($focal_point_derivative);
++    $this->assertFileExists($plain_derivative);
++  }
++
++}
