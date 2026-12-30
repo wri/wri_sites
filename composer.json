@@ -18,8 +18,7 @@
     "extra": {
         "patches": {
             "drupal/claro": {
-                "Background colour of UI widgets get overridden on Ajax load. https://www.drupal.org/project/drupal/issues/3383631":
-                "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/claro--3383631-mr9.patch"
+                "Background colour of UI widgets get overridden on Ajax load. https://www.drupal.org/project/drupal/issues/3383631": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/claro--3383631-mr9.patch"
             },
             "drupal/editor_advanced_link": {
                 "Depend on core/ckeditor5 instead of the removed ckeditor5/ckeditor5 libraries": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/editor_advanced_link--core-ckeditor5-dependency.patch"
@@ -98,7 +97,7 @@
                 "View title is HTML-double-encoded when shown via the field label (e.g. &amp; becomes &amp;amp;) https://www.drupal.org/project/viewfield/issues/3619319": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/viewfield--3619319-mr26.patch"
             },
             "drupal/views_extras": {
-                "Why does Views Extras require Drupal_Visitors to be part of the cookie name? https://www.drupal.org/project/views_extras/issues/3054202" : "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/views_extras--3054202.patch",
+                "Why does Views Extras require Drupal_Visitors to be part of the cookie name? https://www.drupal.org/project/views_extras/issues/3054202": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/views_extras--3054202.patch",
                 "Automated Drupal 11 compatibility fixes https://www.drupal.org/project/views_extras/issues/3435460 (committed to 3.x, not released)": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/views_extras--3435460.patch"
             },
             "drupal/dblog_persistent": {
@@ -282,9 +281,11 @@
         "drupal/stage_file_proxy": "*"
     },
     "scripts": {
-        "refresh-patches": "php scripts/refresh-patches.php"
+        "refresh-patches": "php scripts/refresh-patches.php",
+        "add-patch": "php scripts/add-patch.php"
     },
     "scripts-descriptions": {
-        "refresh-patches": "Re-download patches/ from the upstream URLs in patches/sources.json. Pass -- --check to only report drift."
+        "refresh-patches": "Re-download patches/ from the upstream URLs in patches/sources.json. Pass -- --check to only report drift.",
+        "add-patch": "Download a patch into patches/ and register it: composer add-patch -- <vendor/package> \"<description>\" <url> [file.patch]"
     }
 }
