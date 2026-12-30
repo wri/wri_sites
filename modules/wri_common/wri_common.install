@@ -515,25 +515,19 @@ function wri_common_update_11002() {
 }
 
 /**
- * Saves the dimensions of each site's logos in the ts_wrin theme settings.
+ * Measures the ts_wrin theme's logos and saves their dimensions in state.
  */
 function wri_common_update_11003() {
-  $config = \Drupal::configFactory()->getEditable('ts_wrin.settings');
+  $config = \Drupal::config('ts_wrin.settings');
   if ($config->isNew()) {
     return NULL;
   }
   require_once DRUPAL_ROOT . '/' . \Drupal::service('extension.list.theme')->getPath('ts_wrin') . '/theme-settings.php';
 
-  $unmeasured = [];
-  foreach (['logo', 'white_logo'] as $logo) {
-    $path = $config->get("$logo.use_default") ? '' : (string) $config->get("$logo.path");
-    if (!_ts_wrin_set_logo_dimensions($config, $logo, $path) && $path) {
-      $unmeasured[] = $path;
-    }
-  }
-  $config->save();
-  \Drupal::service('distro_helper.updates')->exportConfig('ts_wrin.settings');
-
+  $unmeasured = _ts_wrin_save_logo_dimensions([
+    'logo' => $config->get('logo.use_default') ? '' : (string) $config->get('logo.path'),
+    'white_logo' => (string) $config->get('white_logo.path'),
+  ]);
   if ($unmeasured) {
     return t('Could not measure @paths. Check that the files exist, then save the ts_wrin theme settings form.', ['@paths' => implode(', ', $unmeasured)]);
   }

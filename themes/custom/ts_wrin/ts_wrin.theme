@@ -44,15 +44,17 @@ function ts_wrin_preprocess(array &$variables) {
  *   The theme setting that holds the logo: 'logo' or 'white_logo'.
  *
  * @return array
- *   An array with 'width' and 'height' keys, or an empty array if the logo's
- *   dimensions aren't saved.
+ *   An array with 'width' and 'height' keys, or an empty array if there are no
+ *   saved dimensions for the current logo file.
  *
- * @see _ts_wrin_set_logo_dimensions()
+ * @see _ts_wrin_save_logo_dimensions()
  */
 function _ts_wrin_get_logo_dimensions(string $logo): array {
-  $width = theme_get_setting("$logo.width");
-  $height = theme_get_setting("$logo.height");
-  return $width && $height ? ['width' => $width, 'height' => $height] : [];
+  $saved = \Drupal::state()->get('ts_wrin.logo_dimensions', [])[$logo] ?? [];
+  if (!$saved || theme_get_setting("$logo.use_default") || $saved['path'] !== theme_get_setting("$logo.path")) {
+    return [];
+  }
+  return ['width' => $saved['width'], 'height' => $saved['height']];
 }
 
 /**

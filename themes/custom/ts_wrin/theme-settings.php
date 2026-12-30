@@ -5,7 +5,6 @@
  * Theme settings override file.
  */
 
-use Drupal\Core\Config\Config;
 use Drupal\Core\File\Exception\FileException;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\StreamWrapper\StreamWrapperManager;
@@ -135,35 +134,37 @@ function ts_wrin_settings_form_system_theme_settings_submit(&$form, FormStateInt
   $form_state->unsetValue('white_logo_path');
 
   $logo_path = empty($values['default_logo']) && !empty($values['logo_path']) ? ts_wrin_settings_form_validate_path($values['logo_path']) : '';
-  _ts_wrin_set_logo_dimensions($config, 'logo', (string) $logo_path);
-  _ts_wrin_set_logo_dimensions($config, 'white_logo', (string) $config->get('white_logo.path'));
+  _ts_wrin_save_logo_dimensions([
+    'logo' => (string) $logo_path,
+    'white_logo' => (string) $config->get('white_logo.path'),
+  ]);
 }
 
 /**
- * Sets the saved dimensions of a logo, without saving the config.
+ * Measures the logos and saves their dimensions in state.
  *
- * @param \Drupal\Core\Config\Config $config
- *   The editable ts_wrin.settings config.
- * @param string $logo
- *   The setting that holds the logo: 'logo' or 'white_logo'.
- * @param string $path
- *   The logo's path or URI. Existing dimensions are cleared if it's empty or
- *   can't be measured.
+ * They are kept in state because each environment measures its own files, and
+ * a config import would remove dimensions that a site hasn't exported.
  *
- * @return bool
- *   TRUE if the logo was measured.
+ * @param string[] $paths
+ *   Logo paths or URIs, keyed by theme setting: 'logo' or 'white_logo'. Use an
+ *   empty string for a logo that isn't in use.
+ *
+ * @return string[]
+ *   The paths that couldn't be measured.
+ *
+ * @see _ts_wrin_get_logo_dimensions()
  */
-function _ts_wrin_set_logo_dimensions(Config $config, string $logo, string $path): bool {
-  $dimensions = _ts_wrin_get_image_dimensions($path);
-  foreach (['width', 'height'] as $key) {
-    if ($dimensions) {
-      $config->set("$logo.$key", $dimensions[$key]);
-    }
-    else {
-      $config->clear("$logo.$key");
+function _ts_wrin_save_logo_dimensions(array $paths): array {
+  $saved = [];
+  $paths = array_filter($paths);
+  foreach ($paths as $logo => $path) {
+    if ($dimensions = _ts_wrin_get_image_dimensions($path)) {
+      $saved[$logo] = ['path' => $path] + $dimensions;
     }
   }
-  return (bool) $dimensions;
+  \Drupal::state()->set('ts_wrin.logo_dimensions', $saved);
+  return array_values(array_diff_key($paths, $saved));
 }
 
 /**
