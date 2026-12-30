@@ -1,0 +1,13 @@
+diff --git a/content_snippets.module b/content_snippets.module
+index 32f65dc3812b4d3a9ba528ce080e5cc5f3318a00..2f46f3e27c8a326a56ad740d8cd56148b18db769 100644
+--- a/content_snippets.module
++++ b/content_snippets.module
+@@ -60,7 +60,7 @@ function content_snippets_retrieve_all() {
+  */
+ function content_snippets_config() {
+   $items = \Drupal::config('content_snippets.items')->get();
+-  unset($items['_core']);
++  unset($items['_core'], $items['langcode']);
+   return $items;
+ }
+ 

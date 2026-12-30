@@ -1,0 +1,14 @@
+diff --git a/modules/entity_share_client/src/Plugin/EntityShareClient/Processor/SkipImported.php b/modules/entity_share_client/src/Plugin/EntityShareClient/Processor/SkipImported.php
+index 0446ec42d0818d821e0b40caf1d516a9d99feccc..982d36357f3aa09e50330e356d220aabf52b3230 100644
+--- a/modules/entity_share_client/src/Plugin/EntityShareClient/Processor/SkipImported.php
++++ b/modules/entity_share_client/src/Plugin/EntityShareClient/Processor/SkipImported.php
+@@ -59,6 +59,9 @@ class SkipImported extends ImportProcessorPluginBase {
+       $parsed_type[0],
+       $parsed_type[1]
+     );
++    if ($resource_type == NULL) {
++      return FALSE;
++    }
+     // Determine public name of 'langcode'.
+     $langcode_public_name = FALSE;
+     if ($resource_type->hasField('langcode')) {

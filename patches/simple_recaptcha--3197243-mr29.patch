@@ -1,0 +1,62 @@
+diff --git a/js/simple_recaptcha_v3.js b/js/simple_recaptcha_v3.js
+index 88bb2c2c5bcb0be18c4514cadeee8887a720593e..a64ffe197544124ebec065d64105eb0203bbc0d7 100644
+--- a/js/simple_recaptcha_v3.js
++++ b/js/simple_recaptcha_v3.js
+@@ -2,6 +2,28 @@
+   "use strict";
+   Drupal.behaviors.simple_recaptcha_v3 = {
+     attach: function (context, drupalSettings) {
++      // Install once for every form: binding to the first form only let
++      // later AJAX forms (e.g. webform dialogs) submit without a token.
++      if (typeof Drupal.Ajax !== 'undefined' && typeof Drupal.Ajax.prototype.beforeSubmitSimpleRecaptchaOriginal === 'undefined') {
++        Drupal.Ajax.prototype.beforeSubmitSimpleRecaptchaOriginal = Drupal.Ajax.prototype.beforeSubmit;
++        Drupal.Ajax.prototype.beforeSubmit = function (form_values, element_settings, options) {
++          const forms = window.drupalSettings.simple_recaptcha_v3.forms;
++          const formIdValue = form_values.find(function (value) {
++            return value.name === 'form_id';
++          });
++          if (typeof formIdValue !== 'undefined' && forms.hasOwnProperty(formIdValue.value)) {
++            const $element = $(this.element);
++            const $form = this.$form || $element.closest('form');
++            const token = $form.find('input[name="simple_recaptcha_token"]').val();
++            if ($element.closest('.form-actions').length && !token) {
++              this.ajaxing = false;
++              return false;
++            }
++          }
++          return this.beforeSubmitSimpleRecaptchaOriginal.apply(this, arguments);
++        };
++      }
++
+       // Grab form IDs from settings and loop through them.
+        for( let formId in drupalSettings.simple_recaptcha_v3.forms) {
+         const $form = $('form[data-recaptcha-id="' + formId + '"]');
+@@ -16,28 +38,6 @@
+           const $captcha = $(this).closest("form").find(".recaptcha-wrapper");
+           const captchas = [];
+ 
+-          // AJAX forms - add submit handler to form.beforeSend.
+-          // Update Drupal.Ajax.prototype.beforeSend only once.
+-          if (typeof Drupal.Ajax !== 'undefined' && typeof Drupal.Ajax.prototype.beforeSubmitSimpleRecaptchaOriginal === 'undefined') {
+-            Drupal.Ajax.prototype.beforeSubmitSimpleRecaptchaOriginal = Drupal.Ajax.prototype.beforeSubmit;
+-            Drupal.Ajax.prototype.beforeSubmit = function (form_values, element_settings, options) {
+-              let currentFormIsRecaptcha = form_values.find(function (form_id) {
+-                return form_id.value === formId;
+-              });
+-              if (typeof currentFormIsRecaptcha !== 'undefined') {
+-                let $element = $(this.element);
+-                let isFormActions = $element
+-                    .closest('.form-actions').length;
+-                let token = $form.find('input[name="simple_recaptcha_token"]').val();
+-                if (isFormActions && (typeof token === 'undefined' || token === '')) {
+-                  this.ajaxing = false;
+-                  return false;
+-                }
+-              }
+-              return this.beforeSubmitSimpleRecaptchaOriginal(this, arguments);
+-            }
+-          }
+-
+           $submit.on("click", function (e) {
+             if ($(this).attr("data-disabled") === "true") {
+               // Get HTML IDs for further processing.

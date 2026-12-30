@@ -1,0 +1,21 @@
+diff --git a/src/PrettyPathsActiveFilters.php b/src/PrettyPathsActiveFilters.php
+index c8c78cb6427bceffd1aacf996b041ebcb11763a6..e3ce1cd35aea86b2ec2aa41a15efd28ea2508ab4 100644
+--- a/src/PrettyPathsActiveFilters.php
++++ b/src/PrettyPathsActiveFilters.php
+@@ -88,6 +88,16 @@ class PrettyPathsActiveFilters {
+     $this->routeMatch = $routeMatch;
+     $this->coderManager = $coderManager;
+     $this->request = $requestStack->getCurrentRequest();
++    // Validate the current path. Skip this while rendering an error page:
++    // the 404/403 subrequest keeps the original invalid path, so throwing here
++    // would start another 404 subrequest, recursing until memory runs out.
++    $path = $this->request->getPathInfo();
++    $url_is_valid_internal = \Drupal::pathValidator()
++      ->getUrlIfValidWithoutAccessCheck($path);
++    if (!$url_is_valid_internal && !$this->request->attributes->has('exception')) {
++      // throw 404.
++      throw new \Symfony\Component\HttpKernel\Exception\NotFoundHttpException();
++    }
+     $this->batchStorage = $batch_storage;
+     $this->configFactory = $config_factory;
+     $this->moduleHandler = $module_handler;

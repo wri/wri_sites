@@ -1,0 +1,158 @@
+diff --git a/core/lib/Drupal/Core/Routing/RequestHelper.php b/core/lib/Drupal/Core/Routing/RequestHelper.php
+index c9dc980aceb78721f503a1a1bdf4275a0d4f2bd8..711e9240437f7bed115f2022fc3f992739ec73b1 100644
+--- a/core/lib/Drupal/Core/Routing/RequestHelper.php
++++ b/core/lib/Drupal/Core/Routing/RequestHelper.php
+@@ -26,8 +26,22 @@ class RequestHelper {
+    *   TRUE if the request is using a clean URL.
+    */
+   public static function isCleanUrl(Request $request) {
+-    $base_url = $request->getBaseUrl();
+-    return (empty($base_url) || !str_contains($base_url, $request->getScriptName()));
++    // The base URL may be percent-encoded, for example "index%2Ephp".
++    // Comparing that raw base URL to the SCRIPT_NAME "index.php" would result
++    // in a false-positive. Decode the base URL and script name before
++    // comparison.
++    $script_name = rawurldecode($request->getScriptName());
++    $base_url = rawurldecode($request->getBaseUrl());
++    if ($base_url !== '' && $script_name !== '' && str_contains($base_url, $script_name)) {
++      return FALSE;
++    }
++    if ($script_name === '' || $script_name === '/') {
++      return $base_url === '';
++    }
++    // Symfony may omit an encoded front controller from the base URL. Check
++    // the decoded request path as well.
++    $path = rawurldecode((string) parse_url($request->getRequestUri(), PHP_URL_PATH));
++    return $path !== $script_name && !str_starts_with($path, $script_name . '/');
+   }
+ 
+ }
+diff --git a/core/tests/Drupal/Tests/Core/Routing/RequestHelperTest.php b/core/tests/Drupal/Tests/Core/Routing/RequestHelperTest.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..7e957a5170afef9a0aa0257edb9ca06fe0bc5d5f
+--- /dev/null
++++ b/core/tests/Drupal/Tests/Core/Routing/RequestHelperTest.php
+@@ -0,0 +1,123 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\Tests\Core\Routing;
++
++use Drupal\Core\Routing\RequestHelper;
++use Drupal\Tests\UnitTestCase;
++use PHPUnit\Framework\Attributes\CoversClass;
++use PHPUnit\Framework\Attributes\DataProvider;
++use PHPUnit\Framework\Attributes\Group;
++use Symfony\Component\HttpFoundation\Request;
++
++/**
++ * Tests Drupal\Core\Routing\RequestHelper.
++ */
++#[CoversClass(RequestHelper::class)]
++#[Group('Routing')]
++class RequestHelperTest extends UnitTestCase {
++
++  /**
++   * Tests whether a request is detected as a clean URL.
++   */
++  #[DataProvider('providerTestIsCleanUrl')]
++  public function testIsCleanUrl(array $server, bool $expected): void {
++    $request = new Request([], [], [], [], [], $server);
++    $this->assertSame($expected, RequestHelper::isCleanUrl($request));
++  }
++
++  /**
++   * Provides test data for testIsCleanUrl().
++   *
++   * @return array
++   *   An array of test cases.
++   */
++  public static function providerTestIsCleanUrl(): array {
++    return [
++      'clean URL' => [
++        self::server('/node/1', '/index.php', '/index.php'),
++        TRUE,
++      ],
++      'clean URL homepage' => [
++        self::server('/', '/index.php', '/index.php'),
++        TRUE,
++      ],
++      'query string containing index.php' => [
++        self::server('/node/1?file=index.php', '/index.php', '/index.php'),
++        TRUE,
++      ],
++      'literal unclean URL' => [
++        self::server('/index.php/node/1', '/index.php', '/index.php/node/1'),
++        FALSE,
++      ],
++      'literal unclean homepage' => [
++        self::server('/index.php', '/index.php', '/index.php'),
++        FALSE,
++      ],
++      'encoded front controller uppercase' => [
++        self::server('/index%2Ephp/node/1', '/index.php', '/index.php/node/1'),
++        FALSE,
++      ],
++      'encoded front controller lowercase' => [
++        self::server('/index%2ephp/user/login', '/index.php', '/index.php'),
++        FALSE,
++      ],
++      'encoded front controller homepage' => [
++        self::server('/index%2Ephp', '/index.php', '/index.php'),
++        FALSE,
++      ],
++      'subdirectory clean URL' => [
++        self::server('/subdir/node/1', '/subdir/index.php', '/subdir/index.php'),
++        TRUE,
++      ],
++      'subdirectory literal unclean URL' => [
++        self::server('/subdir/index.php/node/1', '/subdir/index.php', '/subdir/index.php/node/1'),
++        FALSE,
++      ],
++      'subdirectory encoded front controller' => [
++        self::server('/subdir/index%2Ephp/node/1', '/subdir/index.php', '/subdir/index.php/node/1'),
++        FALSE,
++      ],
++      'encoded SCRIPT_NAME with encoded request' => [
++        self::server('/index%2Ephp/node/1', '/index%2Ephp', '/index.php/node/1'),
++        FALSE,
++      ],
++      'encoded SCRIPT_NAME with literal request' => [
++        self::server('/index.php/node/1', '/index%2Ephp', '/index.php/node/1'),
++        FALSE,
++      ],
++      'subdirectory encoded SCRIPT_NAME' => [
++        self::server('/subdir/index%2Ephp/node/1', '/subdir/index%2Ephp', '/subdir/index.php/node/1'),
++        FALSE,
++      ],
++    ];
++  }
++
++  /**
++   * Builds a $_SERVER array that matches a PHP front-controller request.
++   *
++   * @param string $request_uri
++   *   The request URI, including a leading slash.
++   * @param string $script_name
++   *   The SCRIPT_NAME value.
++   * @param string $php_self
++   *   The PHP_SELF value.
++   *
++   * @return array
++   *   A $_SERVER array for Symfony Request.
++   */
++  protected static function server(string $request_uri, string $script_name, string $php_self): array {
++    return [
++      'REQUEST_URI' => $request_uri,
++      'SCRIPT_NAME' => $script_name,
++      'SCRIPT_FILENAME' => '/var/www/html/index.php',
++      'PHP_SELF' => $php_self,
++      'REQUEST_METHOD' => 'GET',
++      'HTTP_HOST' => 'example.com',
++      'SERVER_NAME' => 'example.com',
++      'SERVER_PORT' => '80',
++    ];
++  }
++
++}

@@ -1,0 +1,17 @@
+diff --git a/src/Normalizer/SmartDateNormalizer.php b/src/Normalizer/SmartDateNormalizer.php
+index 52862dbfa45328d1cb51a7fc6d091ce27d346161..4aeb114fe01c33e46ac192efb277474213b11be1 100644
+--- a/src/Normalizer/SmartDateNormalizer.php
++++ b/src/Normalizer/SmartDateNormalizer.php
+@@ -22,6 +22,12 @@ class SmartDateNormalizer extends TimestampNormalizer {
+    */
+   public function denormalize($data, $class, $format = NULL, array $context = []): mixed {
+ 
++    // If this is already a scalar timestamp (FieldItemNormalizer per-property),
++    // just let the parent handle it.
++    if (is_scalar($data) || $data === NULL) {
++      return parent::denormalize($data, $class, $format, $context);
++    }
++
+     // Check if $data is a string and convert it to an array if necessary.
+     if (is_string($data)) {
+       $data = ['value' => $data];

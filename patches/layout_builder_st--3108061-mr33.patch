@@ -1,0 +1,338 @@
+diff --git a/layout_builder_st.install b/layout_builder_st.install
+index 5e0980baad53bcfefc70e9923754cbf5252b115d..80a30d6028561cbb40a742d07c74a209096dd24b 100644
+--- a/layout_builder_st.install
++++ b/layout_builder_st.install
+@@ -102,3 +102,81 @@ function layout_builder_st_requirements($phase) {
+ 
+   return $requirements;
+ }
++
++/**
++ * Update block revisions in layout.
++ */
++function layout_builder_st_update_9101(&$sandbox) {
++  if (!isset($sandbox['progress'])) {
++    // Count all nodes with layout translations.
++    $count = \Drupal::entityTypeManager()
++      ->getStorage('node')
++      ->getQuery()
++      ->condition(OverridesSectionStorage::TRANSLATED_CONFIGURATION_FIELD_NAME, NULL, 'IS NOT NULL')
++      ->accessCheck(FALSE)
++      ->count()
++      ->execute();
++    $sandbox['total_count'] = $count;
++    $sandbox['updated_count'] = 0;
++    $sandbox['progress'] = 0;
++
++    if (empty($sandbox['total_count'])) {
++      $sandbox['#finished'] = 1;
++      return;
++    }
++  }
++
++  $batch_size = 25;
++  $nids = \Drupal::entityTypeManager()
++    ->getStorage('node')
++    ->getQuery()
++    ->condition(OverridesSectionStorage::TRANSLATED_CONFIGURATION_FIELD_NAME, NULL, 'IS NOT NULL')
++    ->accessCheck(FALSE)
++    ->range($sandbox['progress'], $batch_size)
++    ->execute();
++  $node_storage = \Drupal::entityTypeManager()->getStorage('node');
++
++  $nodes = $node_storage->loadMultiple($nids);
++
++  /** @var \Drupal\node\NodeInterface $node */
++  foreach ($nodes as $node) {
++    $sections = $node->get(OverridesSectionStorage::FIELD_NAME)->getValue();
++
++    // Loop through the sections and update the referenced block revision id.
++    foreach ($sections as $section_array) {
++      /** @var \Drupal\layout_builder\Section $section */
++      $section = $section_array['section'];
++      foreach ($section->getComponents() as $component) {
++        $plugin_configuration = $component->getPlugin()->getConfiguration();
++        if (!isset($plugin_configuration['block_revision_id'])) {
++          continue;
++        }
++        $block = \Drupal::entityTypeManager()->getStorage('block_content')->loadRevision($plugin_configuration['block_revision_id']);
++        if (!$block) {
++          continue;
++        }
++        // Load the default revision of the block.
++        $default_revision = \Drupal::entityTypeManager()->getStorage('block_content')->load($block->id());
++
++        // Reference the default revision.
++        $plugin_configuration['block_revision_id'] = $default_revision->getRevisionId();
++        $component->setConfiguration($plugin_configuration);
++      }
++    }
++
++    $node->set(OverridesSectionStorage::FIELD_NAME, $sections);
++    // Saving the node will trigger InlineBlockEntityOperations::setBlockRevisionForAllTranslations(),
++    // causing all translations to be updated as well.
++    $node->save();
++    $sandbox['updated_count']++;
++
++    $sandbox['progress']++;
++  }
++  if ($sandbox['progress'] >= $sandbox['total_count']) {
++    $sandbox['#finished'] = 1;
++  }
++  else {
++    $sandbox['#finished'] = ($sandbox['total_count'] - $sandbox['progress']) / $sandbox['total_count'];
++  }
++  return t('@number nodes were updated', ['@number' => $sandbox['updated_count']]);
++}
+diff --git a/src/InlineBlockEntityOperations.php b/src/InlineBlockEntityOperations.php
+index 1f19d40a07142089d0fb115d461199adf5242de5..9ee9d4542c6c98c9947157cebd442ff71c820404 100644
+--- a/src/InlineBlockEntityOperations.php
++++ b/src/InlineBlockEntityOperations.php
+@@ -2,7 +2,9 @@
+ 
+ namespace Drupal\layout_builder_st;
+ 
++use Drupal\block_content\BlockContentInterface;
+ use Drupal\Core\Block\BlockManagerInterface;
++use Drupal\Core\Entity\ContentEntityInterface;
+ use Drupal\Core\Entity\EntityInterface;
+ use Drupal\Core\Entity\EntityTypeManagerInterface;
+ use Drupal\layout_builder\InlineBlockEntityOperations as CoreInlineBlockEntityOperations;
+@@ -56,8 +58,10 @@ final class InlineBlockEntityOperations extends CoreInlineBlockEntityOperations
+    *   Whether a new revision of the block should be created.
+    */
+   protected function saveTranslatedInlineBlock(EntityInterface $entity, $component_uuid, array $translated_component_configuration, $new_revision) {
+-    /** @var \Drupal\block_content\BlockContentInterface $block */
++    // Trusted data; allowed classes can't be limited for entities.
++    // phpcs:ignore DrupalPractice.FunctionCalls.InsecureUnserialize
+     $block = unserialize($translated_component_configuration['block_serialized']);
++    assert($block instanceof BlockContentInterface);
+     // Create a InlineBlock plugin from the translated configuration in order to
+     // save the block.
+     /** @var \Drupal\layout_builder\Plugin\Block\InlineBlock $plugin */
+@@ -83,18 +87,66 @@ final class InlineBlockEntityOperations extends CoreInlineBlockEntityOperations
+    */
+   protected function saveInlineBlockComponent(EntityInterface $entity, SectionComponent $component, $new_revision, $duplicate_blocks) {
+     $section_storage = $this->getSectionStorageForEntity($entity);
++    $pre_save_revision_id = $component->get('configuration')['block_revision_id'] ?? NULL;
++    $post_save_revision_id = NULL;
+     if (static::isTranslation($section_storage)) {
+       /** @var  \Drupal\layout_builder_st\TranslatableSectionStorageInterface $section_storage */
+       $translated_component_configuration = $section_storage->getTranslatedComponentConfiguration($component->getUuid());
+       if (isset($translated_component_configuration['block_serialized'])) {
++        $pre_save_revision_id = $translated_component_configuration['block_revision_id'] ?? $pre_save_revision_id;
+         $this->saveTranslatedInlineBlock($entity, $component->getUuid(), $translated_component_configuration, $new_revision);
++        $post_save_revision_id = $section_storage->getTranslatedComponentConfiguration($component->getUuid())['block_revision_id'] ?? NULL;
+       }
+ 
+     }
+     else {
+       parent::saveInlineBlockComponent($entity, $component, $new_revision, $duplicate_blocks);
++      $post_save_revision_id = $component->get('configuration')['block_revision_id'] ?? NULL;
+     }
+ 
++    // If a new block revision was created, update all translations of the
++    // layout to reference the new block revision ID. This ensures that if a
++    // non-translatable field is updated in one language, it will be visible in
++    // all translations. Core passes $new_revision = TRUE on every save of a
++    // revisionable entity, but the block is only saved when it was changed, so
++    // compare the revision IDs to skip unchanged components.
++    if ($new_revision && !empty($post_save_revision_id) && $post_save_revision_id != $pre_save_revision_id && $entity->isDefaultRevision()) {
++      $this->setBlockRevisionForAllTranslations($entity, $component, $post_save_revision_id);
++    }
++  }
++
++  /**
++   * Updates all layout translations to reference a given block revision ID.
++   *
++   * @param \Drupal\Core\Entity\ContentEntityInterface $entity
++   *   The entity with the layout.
++   * @param \Drupal\layout_builder\SectionComponent $component
++   *   The section component with an inline block.
++   * @param int $block_revision_id
++   *   The new block revision ID.
++   */
++  protected function setBlockRevisionForAllTranslations(ContentEntityInterface $entity, SectionComponent $component, $block_revision_id) {
++    if ($entity->isTranslatable()) {
++      foreach ($entity->getTranslationLanguages() as $langcode => $language) {
++        $section_storage = $this->getSectionStorageForEntity($entity->getTranslation($langcode));
++        // Update each translation language.
++        if (static::isTranslation($section_storage)) {
++          /** @var \Drupal\layout_builder_st\TranslatableSectionStorageInterface $section_storage */
++          $configuration = $section_storage->getTranslatedComponentConfiguration($component->getUuid());
++          // Only update the block revision ID if there is already one present.
++          if (!empty($configuration)) {
++            $configuration['block_revision_id'] = $block_revision_id;
++            $section_storage->setTranslatedComponentConfiguration($component->getUuid(), $configuration);
++          }
++        }
++        // Update the source language.
++        else {
++          $configuration = $component->getPlugin()->getConfiguration();
++          $configuration['block_revision_id'] = $block_revision_id;
++          $component->setConfiguration($configuration);
++        }
++      }
++    }
+   }
+ 
+ }
+diff --git a/tests/src/FunctionalJavascript/InlineBlockTranslationTest.php b/tests/src/FunctionalJavascript/InlineBlockTranslationTest.php
+index e902e7a438606e09f7061ded0ac74e35b7c39d5f..531a7431bd39d1cf50f147cabd90945c7b97c551 100644
+--- a/tests/src/FunctionalJavascript/InlineBlockTranslationTest.php
++++ b/tests/src/FunctionalJavascript/InlineBlockTranslationTest.php
+@@ -104,9 +104,13 @@ class InlineBlockTranslationTest extends InlineBlockTestBase {
+     $this->drupalGet('node/1/layout');
+     $this->addInlineBlockToLayout('Block en label', 'Block en body');
+     $this->assertSaveLayout();
++    $this->drupalGet('node/1/layout');
++    $this->updateInlineBlockNontranslatableField('', 'Block non-translatable text');
++    $this->assertSaveLayout();
+     $this->drupalGet('node/1');
+     $assert_session->pageTextContains('Block en label');
+     $assert_session->pageTextContains('Block en body');
++    $assert_session->pageTextContains('Block non-translatable text');
+     $block_id = $this->getLatestBlockEntityId();
+ 
+     // Check that when after editing an existing inline block, and then
+@@ -169,7 +173,7 @@ class InlineBlockTranslationTest extends InlineBlockTestBase {
+     // Update the translate node's inline block.
+     $this->drupalGet('it/node/1/layout');
+     $this->assertNonTranslationActionsRemoved();
+-    $this->updateTranslatedBlock('Block it label', 'Block en body', 'Block updated it label', 'Block it body');
++    $this->updateTranslatedBlock('Block it label', 'Block en body', 'Block non-translatable text', 'Block updated it label', 'Block it body', 'Block non-translatable text updated from translation language');
+ 
+     $this->assertSaveLayout();
+     $this->assertEquals($block_id, $this->getLatestBlockEntityId(), 'A new block was not created');
+@@ -177,25 +181,31 @@ class InlineBlockTranslationTest extends InlineBlockTestBase {
+     /** @var \Drupal\block_content\BlockContentInterface $block */
+     $block = $this->blockStorage->load($block_id);
+     $this->assertTrue($block->hasTranslation('it'), 'A block translation was created when the layout was saved.');
++    $this->assertEquals('Block non-translatable text updated from translation language', $block->get('field_non_translatable_text')->getString(), 'The non-translatable field was updated when the layout was saved.');
+     $block_translation = $block->getTranslation('it');
+     $this->assertEquals('Block it body', $block_translation->get('body')->get(0)->getValue()['value'], 'The translated block body field was created correctly.');
++    $this->assertEquals('Block non-translatable text updated from translation language', $block_translation->get('field_non_translatable_text')->getString(), 'The non-translatable field was updated when the layout was saved.');
+ 
+     $assert_session->addressEquals('it/node/1');
+     $assert_session->pageTextContains('Block it body');
++    $assert_session->pageTextContains('Block non-translatable text updated from translation language');
+     $assert_session->pageTextContains('Block updated it label');
+     $assert_session->pageTextNotContains('Block en body');
+     $assert_session->pageTextNotContains('Block en label');
+ 
+-    // Confirm that the default translation was not effected.
++    // Confirm that the default translation was not affected.
+     $this->drupalGet('node/1');
+     $assert_session->pageTextNotContains('Block it body');
+     $assert_session->pageTextNotContains('Block updated it label');
+     $assert_session->pageTextContains('Block en body');
+     $assert_session->pageTextContains('Block en label');
+ 
++    // Confirm that the non-translatable field was updated on the source page.
++    $assert_session->pageTextContains('Block non-translatable text updated from translation language');
++
+     // Update the translation inline block again.
+     $this->drupalGet('it/node/1/layout');
+-    $this->updateTranslatedBlock('Block updated it label', 'Block it body', 'Block newer updated it label', 'Block updated it body');
++    $this->updateTranslatedBlock('Block updated it label', 'Block it body', 'Block non-translatable text updated from translation language', 'Block newer updated it label', 'Block updated it body', 'Block non-translatable text updated from translation language');
+     $this->assertSaveLayout();
+ 
+     $this->assertEquals($block_id, $this->getLatestBlockEntityId(), 'A new block was not created.');
+@@ -221,12 +231,16 @@ class InlineBlockTranslationTest extends InlineBlockTestBase {
+     $this->drupalGet('node/1/layout');
+     $this->configureInlineBlock('Block en body', 'Block updated en body');
+     $this->assertSaveLayout();
++    $this->drupalGet('node/1/layout');
++    $this->updateInlineBlockNontranslatableField('Block non-translatable text updated from translation language', 'Block non-translatable text updated from source language');
++    $this->assertSaveLayout();
+ 
+     $assert_session->addressEquals('node/1');
+     $assert_session->pageTextNotContains('Block updated it body');
+     $assert_session->pageTextNotContains('Block newer updated it label');
+     $assert_session->pageTextContains('Block updated en body');
+     $assert_session->pageTextContains('Block en label');
++    $assert_session->pageTextContains('Block non-translatable text updated from source language');
+ 
+     // Confirm that the translation was not effected.
+     $this->drupalGet('it/node/1');
+@@ -235,19 +249,25 @@ class InlineBlockTranslationTest extends InlineBlockTestBase {
+     $assert_session->pageTextNotContains('Block updated en body');
+     $assert_session->pageTextNotContains('Block en label');
+ 
++    // Confirm that the non-translatable field has the correct value on the
++    // translated block.
++    $assert_session->pageTextContains('Block non-translatable text updated from source language');
++
+     // Update the translation block after updating default translation block.
+     $this->drupalGet('it/node/1/layout');
+-    $this->updateTranslatedBlock('Block newer updated it label', 'Block updated it body', 'Block even newer updated it label', 'Block newer updated it body');
++    $this->updateTranslatedBlock('Block newer updated it label', 'Block updated it body', 'Block non-translatable text updated from source language', 'Block even newer updated it label', 'Block newer updated it body', 'Block non-translatable text updated from translation language newer');
+     $this->assertSaveLayout();
+ 
+     $assert_session->addressEquals('it/node/1');
+     $assert_session->pageTextContains('Block newer updated it body');
++    $assert_session->pageTextContains('Block non-translatable text updated from translation language newer');
+     $assert_session->pageTextContains('Block even newer updated it label');
+     $assert_session->pageTextNotContains('Block updated en body');
+     $assert_session->pageTextNotContains('Block en label');
+ 
+     $this->drupalGet('node/1');
+     $assert_session->pageTextNotContains('Block newer updated it body');
++    $assert_session->pageTextContains('Block non-translatable text updated from translation language newer');
+     $assert_session->pageTextNotContains('Block even newer updated it label');
+     $assert_session->pageTextContains('Block updated en body');
+     $assert_session->pageTextContains('Block en label');
+@@ -280,12 +300,16 @@ class InlineBlockTranslationTest extends InlineBlockTestBase {
+    *   The inline block's existing label.
+    * @param string $existing_body
+    *   The inline block's existing body field value.
++   * @param string $existing_non_translatable_text
++   *   The inline block's existing field_non_translatable_text value.
+    * @param string $new_label
+    *   The new label.
+    * @param string $new_body
+    *   The new body field value.
++   * @param string $new_non_translatable_text
++   *   The new field_non_translatable_text value.
+    */
+-  protected function updateTranslatedBlock($existing_label, $existing_body, $new_label, $new_body) {
++  protected function updateTranslatedBlock($existing_label, $existing_body, $existing_non_translatable_text, $new_label, $new_body, $new_non_translatable_text) {
+     $assert_session = $this->assertSession();
+     $page = $this->getSession()->getPage();
+     $this->clickContextualLink(static::INLINE_BLOCK_LOCATOR, 'Translate block');
+@@ -293,6 +317,9 @@ class InlineBlockTranslationTest extends InlineBlockTestBase {
+     $this->assertNotEmpty($textarea);
+     $this->assertEquals($existing_body, $textarea->getValue());
+     $textarea->setValue($new_body);
++    $non_translatable_input = $assert_session->elementExists('css', '[name="field_non_translatable_text[0][value]"]');
++    $this->assertEquals($existing_non_translatable_text, $non_translatable_input->getValue());
++    $non_translatable_input->setValue($new_non_translatable_text);
+ 
+     $label_input = $assert_session->elementExists('css', '#drupal-off-canvas [name="info[0][value]"]');
+     $this->assertNotEmpty($label_input);
+@@ -309,4 +336,25 @@ class InlineBlockTranslationTest extends InlineBlockTestBase {
+     $assert_session->pageTextNotContains($existing_body);
+   }
+ 
++  /**
++   * Update the value of the field_non_translatable_text source field.
++   *
++   * @param string $old_value
++   *   The field's current value.
++   * @param string $new_value
++   *   The field's new value.
++   */
++  protected function updateInlineBlockNontranslatableField($old_value, $new_value) {
++    $assert_session = $this->assertSession();
++    $page = $this->getSession()->getPage();
++    $this->clickContextualLink(static::INLINE_BLOCK_LOCATOR, 'Configure');
++    $input = $assert_session->waitForElementVisible('css', '[name="settings[block_form][field_non_translatable_text][0][value]"]');
++    $this->assertSame($old_value, $input->getValue());
++    $input->setValue($new_value);
++    $page->pressButton('Update');
++    $assert_session->assertNoElementAfterWait('css', '#drupal-off-canvas');
++    $assert_session->assertWaitOnAjaxRequest();
++    $this->assertDialogClosedAndTextVisible($new_value);
++  }
++
+ }
