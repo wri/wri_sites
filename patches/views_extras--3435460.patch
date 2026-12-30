@@ -1,0 +1,11 @@
+diff --git a/views_extras.info.yml b/views_extras.info.yml
+index 24088c357b0aa0be714abaa8b6ec6236204751c6..8561412c7d3390afcd294f86dd4f5e509bfbf178 100644
+--- a/views_extras.info.yml
++++ b/views_extras.info.yml
+@@ -1,5 +1,5 @@
+ name: Views Extras (Session/Cookie/Token Support)
+ type: module
+ description: Views Arguments based on session, cookie or token.
+-core_version_requirement: ^9.3 || ^10
++core_version_requirement: ^9.3 || ^10 || ^11
+ package: Views

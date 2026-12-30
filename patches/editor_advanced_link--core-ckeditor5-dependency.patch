@@ -1,0 +1,13 @@
+--- a/editor_advanced_link.libraries.yml	2026-12-13 06:28:01.009570586 +0000
++++ b/editor_advanced_link.libraries.yml	2026-12-13 06:28:01.010770483 +0000
+@@ -12,8 +12,8 @@
+     js/build/editorAdvancedLink.js: { preprocess: false, minified: true }
+   dependencies:
+     - core/drupal
+-    - ckeditor5/ckeditor5
+-    - ckeditor5/ckeditor5.link
++    - core/ckeditor5
++    - core/ckeditor5.link
+   css:
+     base:
+       css/editor-advanced-link.css: {}

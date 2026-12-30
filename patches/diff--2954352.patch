@@ -1,0 +1,39 @@
+diff --git a/diff.module b/diff.module
+index 1234567..abcdefg 100644
+--- a/diff.module
++++ b/diff.module
+@@ -7,6 +7,8 @@
+ 
+ declare(strict_types=1);
+ 
++use Drupal\Core\Cache\CacheableMetadata;
++use Drupal\Core\Cache\RefinableCacheableDependencyInterface;
+ use Drupal\Core\Hook\Attribute\LegacyHook;
+ use Drupal\Core\Routing\RouteMatchInterface;
+ use Drupal\diff\Hook\DiffEntityHooks;
+@@ -34,3 +36,25 @@ function diff_views_data(): array {
+ function diff_entity_type_alter(array &$entity_types): void {
+   \Drupal::service(DiffEntityHooks::class)->entityTypeAlter($entity_types);
+ }
++
++/**
++ * Implements hook_menu_local_tasks_alter().
++ */
++function diff_menu_local_tasks_alter(array &$local_tasks, string $route_name, RefinableCacheableDependencyInterface &$cacheability): void {
++  if ($route_name === 'diff.revisions_diff') {
++    // Show the same local tasks on node revision pages as the ones displayed on
++    // node canonical pages.
++    $node_canonical_local_tasks = \Drupal::service('plugin.manager.menu.local_task')
++      ->getLocalTasks('entity.node.canonical');
++    $local_tasks['tabs'][0] = $node_canonical_local_tasks['tabs'];
++
++    // Mark the version history local task as active when viewing a node
++    // revision.
++    foreach ($local_tasks['tabs'][0] as $local_task_route_name => &$tab) {
++      $tab['#active'] = $local_task_route_name === 'entity.node.version_history';
++    }
++
++    $cacheability = CacheableMetadata::createFromObject($cacheability)
++      ->merge($node_canonical_local_tasks['cacheability']);
++  }
++}

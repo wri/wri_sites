@@ -1,0 +1,75 @@
+diff --git a/metatag_custom_tags/config/schema/metatag_custom_tags.metatag_custom_tag.schema.yml b/metatag_custom_tags/config/schema/metatag_custom_tags.metatag_custom_tag.schema.yml
+index 8a5bd78a8ead38f25e8af236360802892c9b2ac3..dbfde23a448112cb7f56d76a0b2b27fc8abd8ec4 100644
+--- a/metatag_custom_tags/config/schema/metatag_custom_tags.metatag_custom_tag.schema.yml
++++ b/metatag_custom_tags/config/schema/metatag_custom_tags.metatag_custom_tag.schema.yml
+@@ -11,6 +11,9 @@ metatag_custom_tags.metatag_custom_tag.*:
+     description:
+       type: string
+       label: 'Description'
++    multiple:
++      type: boolean
++      label: 'Allow multiples'
+     htmlElement:
+       type: string
+       label: 'Element of the HTML tag. e.g. meta, link, etc.'
+diff --git a/metatag_custom_tags/metatag_custom_tags.post_update.php b/metatag_custom_tags/metatag_custom_tags.post_update.php
+index 2e313175fd3869a21bd31591c02ad649664ceb8e..85be913e1071dc5a06d7fcb05c8e2cdcad987154 100644
+--- a/metatag_custom_tags/metatag_custom_tags.post_update.php
++++ b/metatag_custom_tags/metatag_custom_tags.post_update.php
+@@ -28,3 +28,14 @@ function metatag_custom_tags_post_update_convert_custom_tag_structure(&$sandbox)
+     return FALSE;
+   });
+ }
++
++/**
++ * Add configuration overrides multiple to all custom metatags.
++ */
++function metatag_custom_tags_post_update_enable_multiple_config(&$sandbox) {
++  $updater = \Drupal::classResolver(ConfigEntityUpdater::class);
++  $updater->update($sandbox, 'metatag_custom_tag', function (MetaTagCustomTag $custom_tag) {
++    $custom_tag->set('multiple', TRUE);
++    return TRUE;
++  });
++}
+diff --git a/metatag_custom_tags/src/Entity/MetaTagCustomTag.php b/metatag_custom_tags/src/Entity/MetaTagCustomTag.php
+index 48787e14b4f552a277dc124afe0474c3f0c5da22..ec929cf5a6ebfa86ad7310f2091015ffb5fca771 100644
+--- a/metatag_custom_tags/src/Entity/MetaTagCustomTag.php
++++ b/metatag_custom_tags/src/Entity/MetaTagCustomTag.php
+@@ -45,6 +45,7 @@ use Drupal\metatag_custom_tags\MetaTagCustomTagInterface;
+  *     "htmlElement",
+  *     "htmlValueAttribute",
+  *     "attributes",
++ *     "multiple"
+  *   },
+  * )
+  */
+diff --git a/metatag_custom_tags/src/Form/MetaTagCustomTagForm.php b/metatag_custom_tags/src/Form/MetaTagCustomTagForm.php
+index 0b1178a5392942c083d827774f7472bc1ee1d5c7..0c6c34460a6d267597d2cde33ce06aaa08f2b894 100644
+--- a/metatag_custom_tags/src/Form/MetaTagCustomTagForm.php
++++ b/metatag_custom_tags/src/Form/MetaTagCustomTagForm.php
+@@ -84,6 +84,13 @@ class MetaTagCustomTagForm extends EntityForm {
+       '#default_value' => $entity->get('description') ?? '',
+     ];
+ 
++    $form['multiple'] = [
++      '#type' => 'checkbox',
++      '#title' => $this->t('Allow multiples'),
++      '#description' => $this->t('Can this metatag be split into multiple elements using the Separator setting?'),
++      '#default_value' => $entity->get('multiple') ?? '',
++    ];
++
+     $form['htmlElement'] = [
+       '#type' => 'select',
+       '#title' => $this->t('HTML element'),
+diff --git a/metatag_custom_tags/src/Plugin/Derivative/MetaTagCustomTagDeriver.php b/metatag_custom_tags/src/Plugin/Derivative/MetaTagCustomTagDeriver.php
+index efe00468ed44ace93f2cead3a35fac3bee833abb..3f4095cf71c447eef18480ab52fc65de80d986aa 100644
+--- a/metatag_custom_tags/src/Plugin/Derivative/MetaTagCustomTagDeriver.php
++++ b/metatag_custom_tags/src/Plugin/Derivative/MetaTagCustomTagDeriver.php
+@@ -66,6 +66,7 @@ class MetaTagCustomTagDeriver extends DeriverBase implements ContainerDeriverInt
+       $derivative['label'] = $this->t($metatag_custom_tag->get('label'));
+       // phpcs:ignore Drupal.Semantics.FunctionT.NotLiteralString
+       $derivative['description'] = $this->t($metatag_custom_tag->get('description'));
++      $derivative['multiple'] = $metatag_custom_tag->get('multiple');
+       $derivative['htmlElement'] = $metatag_custom_tag->get('htmlElement');
+       $derivative['htmlValueAttribute'] = $metatag_custom_tag->get('htmlValueAttribute');
+       $derivative['attributes'] = $metatag_custom_tag->get('attributes');

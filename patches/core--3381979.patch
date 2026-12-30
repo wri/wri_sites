@@ -1,0 +1,78 @@
+diff --git a/core/modules/views/src/Plugin/views/pager/Some.php b/core/modules/views/src/Plugin/views/pager/Some.php
+index 505c56c9890..478418c9677 100644
+--- a/core/modules/views/src/Plugin/views/pager/Some.php
++++ b/core/modules/views/src/Plugin/views/pager/Some.php
+@@ -19,6 +19,13 @@
+ )]
+ class Some extends PagerPluginBase {
+
++  /**
++   * The original number of items of the query before the limit is applied.
++   *
++   * @var int
++   */
++  protected int $originalNumberOfItems = 0;
++
+   /**
+    * {@inheritdoc}
+    */
+@@ -89,7 +96,17 @@ public function query() {
+    * {@inheritdoc}
+    */
+   public function postExecute(&$result): void {
++    $this->originalNumberOfItems = $this->total_items;
+     $this->total_items = count($result);
+   }
+
++  /**
++   * {@inheritdoc}
++   */
++  public function hasMoreRecords() {
++    // Use the original number of items to determine if there are more records.
++    return $this->getItemsPerPage()
++      && $this->originalNumberOfItems > $this->getItemsPerPage();
++  }
++
+ }
+diff --git a/core/modules/views/tests/src/Kernel/Plugin/SomePagerTest.php b/core/modules/views/tests/src/Kernel/Plugin/SomePagerTest.php
+new file mode 100644
+index 00000000000..ccbb035d030
+--- /dev/null
++++ b/core/modules/views/tests/src/Kernel/Plugin/SomePagerTest.php
+@@ -0,0 +1,36 @@
++<?php
++
++namespace Drupal\Tests\views\Kernel\Plugin;
++
++use Drupal\Tests\views\Kernel\ViewsKernelTestBase;
++use Drupal\views\Tests\ViewTestData;
++use Drupal\views\Views;
++
++/**
++ * Tests the "Some" page.
++ *
++ * @group views
++ */
++class SomePagerTest extends ViewsKernelTestBase {
++
++  /**
++   * {@inheritdoc}
++   */
++  public static $testViews = ['test_tokens'];
++
++  /**
++   * Tests "Some" pager hasMoreRecords().
++   */
++  public function testSomeHasMoreRecords(): void {
++    $view = Views::getView('test_tokens');
++    $view->setDisplay('page_4');
++    $this->executeView($view);
++
++    $total_rows_in_table = ViewTestData::dataSet();
++    $this->assertSame(3, $view->total_rows);
++    $this->assertGreaterThan(3, count($total_rows_in_table));
++
++    $this->assertTrue($view->getPager()->hasMoreRecords());
++  }
++
++}

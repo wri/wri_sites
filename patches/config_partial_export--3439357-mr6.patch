@@ -1,0 +1,52 @@
+diff --git a/src/Form/ConfigPartialExportForm.php b/src/Form/ConfigPartialExportForm.php
+index 414a1fb8c030f78da61a7ce71ddfb4f043f2db1e..0fc7ab492a38245b93a47f238013b514bab7184f 100644
+--- a/src/Form/ConfigPartialExportForm.php
++++ b/src/Form/ConfigPartialExportForm.php
+@@ -115,7 +115,11 @@ class ConfigPartialExportForm extends FormBase {
+             continue;
+           }
+           foreach ($config_names as $config_name) {
+-            $change_list[$config_name]['name'] = $config_name;
++            $change_list_key = $collection ? $config_name . ":" . $collection : $config_name;
++            $change_list[$change_list_key] = [
++              'name' => $config_name,
++              'collection_name' => $collection,
++            ];
+           }
+         }
+       }
+@@ -131,7 +135,10 @@ class ConfigPartialExportForm extends FormBase {
+ 
+     $form['change_list'] = [
+       '#type' => 'tableselect',
+-      '#header' => ['name' => $this->t('Name')],
++      '#header' => [
++        'name' => $this->t('Name'),
++        'collection_name' => $this->t('Collection Name'),
++      ],
+       '#options' => $change_list,
+     ];
+ 
+@@ -223,9 +230,20 @@ class ConfigPartialExportForm extends FormBase {
+       $change_list[] = 'system.site';
+     }
+ 
++    $collection_storage_cache = [];
++
+     foreach ($change_list as $name) {
+-      $yaml = Yaml::encode($this->configManager->getConfigFactory()->get($name)->getRawData());
+-      $archiver->addString("$name.yml", $yaml);
++      if (strpos($name, ':') !== FALSE) {
++        [$name, $collection] = explode(':', $name);
++        $collection_storage = $collection_storage_cache[$collection] ?? ($collection_storage_cache[$collection] = $this->activeStorage->createCollection($collection));
++
++        $archiver->addString(str_replace('.', '/', $collection) . "/$name.yml", Yaml::encode($collection_storage->read($name)));
++
++      }
++      else {
++        $yaml = Yaml::encode($this->configManager->getConfigFactory()->get($name)->getRawData());
++        $archiver->addString("$name.yml", $yaml);
++      }
+     }
+   }
+ }

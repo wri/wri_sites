@@ -1,0 +1,96 @@
+diff --git a/src/Plugin/Field/FieldFormatter/ViewfieldFormatterDefault.php b/src/Plugin/Field/FieldFormatter/ViewfieldFormatterDefault.php
+index dffeed38153160726988ff095d6c590d56e19245..d1d3dcaa46e14136067526bb2e26edde6390371d 100644
+--- a/src/Plugin/Field/FieldFormatter/ViewfieldFormatterDefault.php
++++ b/src/Plugin/Field/FieldFormatter/ViewfieldFormatterDefault.php
+@@ -7,6 +7,8 @@ use Drupal\Core\Entity\FieldableEntityInterface;
+ use Drupal\Core\Field\FieldItemListInterface;
+ use Drupal\Core\Form\FormStateInterface;
+ use Drupal\Core\Field\FormatterBase;
++use Drupal\Component\Utility\Xss;
++use Drupal\Core\Render\Markup;
+ use Drupal\Core\Cache\CacheableMetadata;
+ use Drupal\views\Views;
+ 
+@@ -183,7 +185,8 @@ class ViewfieldFormatterDefault extends FormatterBase {
+           $elements[$delta] = [
+             '#theme' => 'viewfield_item',
+             '#content' => $rendered_view,
+-            '#title' => $view->getTitle(),
++            // @see \Drupal\views\Plugin\Block\ViewsBlock::build()
++            '#title' => Markup::create(Xss::filter($view->getTitle(), Xss::getHtmlTagList())),
+             '#label_display' => empty($view->result) ? $empty_view_title : $view_title,
+             '#delta' => $delta,
+             '#field_name' => $this->fieldDefinition->getName(),
+diff --git a/tests/src/Kernel/ViewfieldKernelTest.php b/tests/src/Kernel/ViewfieldKernelTest.php
+index df41d993e955c9f83a90092a8e1237fe53075bb5..37df404a0aedbe419b91e8e444c9adfea9d966a8 100644
+--- a/tests/src/Kernel/ViewfieldKernelTest.php
++++ b/tests/src/Kernel/ViewfieldKernelTest.php
+@@ -2,9 +2,11 @@
+ 
+ namespace Drupal\Tests\viewfield\Kernel;
+ 
++use Drupal\entity_test\Entity\EntityTest;
+ use Drupal\field\Entity\FieldConfig;
+ use Drupal\field\Entity\FieldStorageConfig;
+ use Drupal\Tests\field\Kernel\FieldKernelTestBase;
++use Drupal\views\Entity\View;
+ 
+ /**
+  * Tests that Viewfield utility functions work properly.
+@@ -79,4 +81,56 @@ class ViewfieldKernelTest extends FieldKernelTestBase {
+ 
+   }
+ 
++  /**
++   * Test that a view title shown above the field is not double-encoded.
++   */
++  public function testViewfieldFormatterViewTitleNotDoubleEncoded() {
++    View::create([
++      'id' => 'viewfield_test_title_view',
++      'base_table' => 'users_field_data',
++      'display' => [
++        'default' => [
++          'display_plugin' => 'default',
++          'id' => 'default',
++          'display_options' => [
++            'title' => 'Salt & Pepper',
++            'fields' => [
++              'uid' => [
++                'id' => 'uid',
++                'table' => 'users_field_data',
++                'field' => 'uid',
++                'plugin_id' => 'field',
++              ],
++            ],
++            'style' => ['type' => 'default'],
++            'row' => ['type' => 'fields'],
++          ],
++        ],
++      ],
++    ])->save();
++
++    $entity = EntityTest::create([
++      'field_test' => [
++        'target_id' => 'viewfield_test_title_view',
++        'display_id' => 'default',
++      ],
++    ]);
++    $entity->save();
++
++    $build = \Drupal::entityTypeManager()
++      ->getViewBuilder('entity_test')
++      ->viewField($entity->field_test, [
++        'type' => 'viewfield_default',
++        'label' => 'hidden',
++        'settings' => ['view_title' => 'above'],
++      ]);
++    $output = (string) \Drupal::service('renderer')->renderRoot($build);
++
++    // The ampersand should be rendered once-encoded. If the title were
++    // encoded twice, the markup would contain the literal string
++    // "Salt &amp;amp; Pepper" instead of "Salt &amp; Pepper".
++    $this->assertStringContainsString('Salt &amp; Pepper', $output);
++    $this->assertStringNotContainsString('Salt &amp;amp; Pepper', $output);
++  }
++
+ }

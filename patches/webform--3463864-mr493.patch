@@ -1,0 +1,48 @@
+diff --git a/src/Element/WebformAutocomplete.php b/src/Element/WebformAutocomplete.php
+index 3f28efd7d71d58b70399abb68bc1ab8cff6d1a82..267fd1b9fee771c8243de2e9ce1a7ce0dda312c8 100644
+--- a/src/Element/WebformAutocomplete.php
++++ b/src/Element/WebformAutocomplete.php
+@@ -2,7 +2,9 @@
+ 
+ namespace Drupal\webform\Element;
+ 
++use Drupal\Core\Form\FormStateInterface;
+ use Drupal\Core\Render\Element\Textfield;
++use Drupal\webform\Entity\WebformOptions;
+ 
+ /**
+  * Provides a one-line text field with autocompletion webform element.
+@@ -19,6 +21,7 @@ class WebformAutocomplete extends Textfield {
+ 
+     $info = parent::getInfo();
+     $info['#pre_render'][] = [$class, 'preRenderWebformAutocomplete'];
++    $info['#element_validate'] = [[$class, 'validateWebformAutocomplete']];
+     return $info;
+   }
+ 
+@@ -45,4 +48,25 @@ class WebformAutocomplete extends Textfield {
+     return array_merge(parent::defineTranslatableProperties(), ['autocomplete_items']);
+   }
+ 
++  /**
++   * {@inheritdoc}
++   */
++  public static function validateWebformAutocomplete(array &$element, FormStateInterface $form_state, array &$complete_form) {
++    $value = $element['#value'];
++    $options = [];
++    if ($value) {
++      // Get allowed options.
++      if (!empty($element['#autocomplete_items'])) {
++        $element['#options'] = $element['#autocomplete_items'];
++        $options = WebformOptions::getElementOptions($element);
++      }
++      if (in_array($value, $options)) {
++        $form_state->setValueForElement($element, $value);
++      }
++      else {
++        $form_state->setError($element, t('Please select a valid option for @label.', ['@label' => $element['#title']]));
++      }
++    }
++  }
++
+ }
