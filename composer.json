@@ -78,9 +78,6 @@
             "drupal/paragraphs": {
                 "Add a parent entity token for paragraphs https://www.drupal.org/project/paragraphs/issues/3067265": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/paragraphs--3067265.patch"
             },
-            "drupal/rest_api_authentication": {
-                "MISSING_AUTHORIZATION_HEADER on batch https://www.drupal.org/project/rest_api_authentication/issues/3517729": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/rest_api_authentication--3517729.patch"
-            },
             "drupal/simple_recaptcha": {
                 "reCAPTCHA v3 fails on AJAX forms after the first on a page: https://www.drupal.org/project/simple_recaptcha/issues/3197243": "https://raw.githubusercontent.com/wri/wri_sites/refs/heads/main/patches/simple_recaptcha--3197243-mr29.patch"
             },
