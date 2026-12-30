@@ -280,5 +280,11 @@
         "drupal/devel": "*",
         "drupal/field_tools": "*",
         "drupal/stage_file_proxy": "*"
+    },
+    "scripts": {
+        "refresh-patches": "php scripts/refresh-patches.php"
+    },
+    "scripts-descriptions": {
+        "refresh-patches": "Re-download patches/ from the upstream URLs in patches/sources.json. Pass -- --check to only report drift."
     }
 }
