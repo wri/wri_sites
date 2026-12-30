@@ -92,6 +92,8 @@ class WriReaderRetrieveNodeResource extends ResourceBase {
     $node = $this->entityTypeManager->getStorage('node')->load($id);
     // Validate node is node interface.
     $node_array = [];
+    $person_urls = [];
+    $people = [];
     $language = $node->langcode->value;
     $special_fields = ['metatag',
       'langcode',
@@ -174,9 +176,16 @@ class WriReaderRetrieveNodeResource extends ResourceBase {
                 'non_wri_author_link' => (str_contains($authorData['uri'], 'nolink')) ? [''] : [$authorData['uri']],
               ];
             }
-            else {
+            elseif ($person = $author->get('field_person')->entity) {
+              // Expose only public fields; toArray() leaked emails and
+              // runtime objects the serializer cannot handle.
+              $person_url = $person->toUrl()->setAbsolute()->toString(TRUE);
+              $person_urls[] = $person_url;
+              $people[] = $person;
               $node_array['authors'][] = [
-                $author->get('field_person')->referencedEntities()[0]->toArray(),
+                'wri_author' => [$person->label()],
+                'wri_author_link' => [$person_url->getGeneratedUrl()],
+                'wri_author_id' => [$person->id()],
               ];
             }
 
@@ -204,6 +213,9 @@ class WriReaderRetrieveNodeResource extends ResourceBase {
     // More details in
     // https://www.lullabot.com/articles/early-rendering-a-lesson-in-debugging-drupal-8
     $response->addCacheableDependency($url);
+    foreach (array_merge($person_urls, $people) as $dependency) {
+      $response->addCacheableDependency($dependency);
+    }
     return $response;
   }
 
