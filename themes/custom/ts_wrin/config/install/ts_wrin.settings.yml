@@ -6,9 +6,13 @@ features:
 logo:
   use_default: 0
   path: profiles/contrib/wri_sites/themes/custom/ts_wrin/img/svgs/nav_logo_color.svg
+  width: 170
+  height: 61
 favicon:
   use_default: 1
 white_logo:
   use_default: 0
   path: profiles/contrib/wri_sites/themes/custom/ts_wrin/img/svgs/nav_logo_white.svg
+  width: 170
+  height: 61
 logo_link: ''

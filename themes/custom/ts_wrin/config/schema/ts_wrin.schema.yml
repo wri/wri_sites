@@ -2,6 +2,16 @@ ts_wrin.settings:
   type: theme_settings
   label: 'TS WRIN settings'
   mapping:
+    logo:
+      type: mapping
+      label: 'Logo settings'
+      mapping:
+        width:
+          type: integer
+          label: 'Width'
+        height:
+          type: integer
+          label: 'Height'
     white_logo:
       type: mapping
       label: 'White logo'
@@ -12,6 +22,12 @@ ts_wrin.settings:
         path:
           type: string
           label: 'Path'
+        width:
+          type: integer
+          label: 'Width'
+        height:
+          type: integer
+          label: 'Height'
     logo_link:
       type: uri
       label: 'Logo link'

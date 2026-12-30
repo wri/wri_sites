@@ -515,6 +515,31 @@ function wri_common_update_11002() {
 }
 
 /**
+ * Saves the dimensions of each site's logos in the ts_wrin theme settings.
+ */
+function wri_common_update_11003() {
+  $config = \Drupal::configFactory()->getEditable('ts_wrin.settings');
+  if ($config->isNew()) {
+    return NULL;
+  }
+  require_once DRUPAL_ROOT . '/' . \Drupal::service('extension.list.theme')->getPath('ts_wrin') . '/theme-settings.php';
+
+  $unmeasured = [];
+  foreach (['logo', 'white_logo'] as $logo) {
+    $path = $config->get("$logo.use_default") ? '' : (string) $config->get("$logo.path");
+    if (!_ts_wrin_set_logo_dimensions($config, $logo, $path) && $path) {
+      $unmeasured[] = $path;
+    }
+  }
+  $config->save();
+  \Drupal::service('distro_helper.updates')->exportConfig('ts_wrin.settings');
+
+  if ($unmeasured) {
+    return t('Could not measure @paths. Check that the files exist, then save the ts_wrin theme settings form.', ['@paths' => implode(', ', $unmeasured)]);
+  }
+}
+
+/**
  * Imports a .po file, only filling strings that are untranslated or English.
  *
  * Existing real translations are kept; some sites saved English as the

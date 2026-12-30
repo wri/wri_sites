@@ -75,7 +75,7 @@ class MapsConfigForm extends ConfigFormBase {
       '#upload_location' => 'public://',
       '#multiple' => FALSE,
       '#description' => $this->t('Allowed extensions: svg'),
-      '#upload_validators' => ['file_validate_extensions' => ['svg']],
+      '#upload_validators' => ['FileExtension' => ['extensions' => 'svg']],
       '#accept' => '.svg',
     ];
 

@@ -5,6 +5,7 @@
  * Theme settings override file.
  */
 
+use Drupal\Core\Config\Config;
 use Drupal\Core\File\Exception\FileException;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\StreamWrapper\StreamWrapperManager;
@@ -14,11 +15,6 @@ use Drupal\file\Entity\File;
  * Implements hook_form_system_theme_settings_alter().
  */
 function ts_wrin_form_system_theme_settings_alter(&$form, FormStateInterface $form_state) {
-  // Set it up so we can add a .svg logo.
-  $form["logo"]["settings"]["logo_upload"]["#upload_validators"] = [
-    'file_validate_extensions' => ['jpg jpeg gif png svg'],
-  ];
-
   $form["logo"]["settings"]['logo_link'] = [
     '#type' => 'url',
     '#title' => t('Link logo to an external URL'),
@@ -50,7 +46,9 @@ function ts_wrin_form_system_theme_settings_alter(&$form, FormStateInterface $fo
     '#title' => t('Upload logo image'),
     '#description' => t("If you don't have direct file access to the server, use this field to upload your logo."),
     '#upload_validators' => [
-      'file_validate_extensions' => ['jpg jpeg gif png svg'],
+      'FileExtension' => [
+        'extensions' => 'jpg jpeg gif png svg',
+      ],
     ],
   ];
   $form['#validate'][] = 'ts_wrin_settings_form_system_theme_settings_validate';
@@ -83,6 +81,9 @@ function ts_wrin_settings_form_system_theme_settings_validate(&$form, FormStateI
 
 /**
  * Submit the settings form.
+ *
+ * This runs before ThemeSettingsForm::submitForm(), which saves the config
+ * object changed here along with the remaining form values.
  */
 function ts_wrin_settings_form_system_theme_settings_submit(&$form, FormStateInterface $form_state) {
   $values = $form_state->getValues();
@@ -91,10 +92,17 @@ function ts_wrin_settings_form_system_theme_settings_submit(&$form, FormStateInt
   $default_scheme = 'public';
   try {
     if (!empty($values['logo_upload'])) {
+      $filename = $file_system->copy($values['logo_upload']->getFileUri(), $default_scheme . '://');
+      $values['logo_path'] = $filename;
+      $values['default_logo'] = 0;
       $file = File::load($values['logo_upload']->id());
-      $file->setFileUri(str_replace('temporary://', $default_scheme . '://', $values['logo_upload']->getFileUri()));
+      $file->setFileUri($filename);
       $file->setPermanent();
       $file->save();
+      // The file is already in place, so give the core handler its path.
+      $form_state->setValue('logo_path', $filename);
+      $form_state->setValue('default_logo', 0);
+      $form_state->unsetValue('logo_upload');
     }
   }
   catch (FileException $e) {
@@ -121,10 +129,86 @@ function ts_wrin_settings_form_system_theme_settings_submit(&$form, FormStateInt
     $values['white_logo_path'] = ts_wrin_settings_form_validate_path($values['white_logo_path']);
   }
 
-  if ($values['white_logo_path']) {
+  if (!empty($values['white_logo_path'])) {
     $config->set('white_logo.path', $values['white_logo_path']);
   }
   $form_state->unsetValue('white_logo_path');
+
+  $logo_path = empty($values['default_logo']) && !empty($values['logo_path']) ? ts_wrin_settings_form_validate_path($values['logo_path']) : '';
+  _ts_wrin_set_logo_dimensions($config, 'logo', (string) $logo_path);
+  _ts_wrin_set_logo_dimensions($config, 'white_logo', (string) $config->get('white_logo.path'));
+}
+
+/**
+ * Sets the saved dimensions of a logo, without saving the config.
+ *
+ * @param \Drupal\Core\Config\Config $config
+ *   The editable ts_wrin.settings config.
+ * @param string $logo
+ *   The setting that holds the logo: 'logo' or 'white_logo'.
+ * @param string $path
+ *   The logo's path or URI. Existing dimensions are cleared if it's empty or
+ *   can't be measured.
+ *
+ * @return bool
+ *   TRUE if the logo was measured.
+ */
+function _ts_wrin_set_logo_dimensions(Config $config, string $logo, string $path): bool {
+  $dimensions = _ts_wrin_get_image_dimensions($path);
+  foreach (['width', 'height'] as $key) {
+    if ($dimensions) {
+      $config->set("$logo.$key", $dimensions[$key]);
+    }
+    else {
+      $config->clear("$logo.$key");
+    }
+  }
+  return (bool) $dimensions;
+}
+
+/**
+ * Gets the intrinsic dimensions of an image, including SVGs.
+ *
+ * SVG dimensions come from the root element's width and height attributes, or
+ * from its viewBox when those are missing or use relative units.
+ *
+ * @param string $path
+ *   A stream wrapper URI, or a path relative to the Drupal root.
+ *
+ * @return array
+ *   An array with integer 'width' and 'height' keys, or an empty array if the
+ *   dimensions can't be determined.
+ */
+function _ts_wrin_get_image_dimensions(string $path): array {
+  if (!is_file($path)) {
+    return [];
+  }
+
+  if (strtolower(pathinfo($path, PATHINFO_EXTENSION)) !== 'svg') {
+    $size = @getimagesize($path);
+    $width = $size[0] ?? 0;
+    $height = $size[1] ?? 0;
+  }
+  else {
+    $svg = @simplexml_load_string((string) file_get_contents($path), \SimpleXMLElement::class, LIBXML_NONET);
+    if ($svg === FALSE) {
+      return [];
+    }
+    $absolute_length = '/^\s*(\d*\.?\d+)(px)?\s*$/';
+    if (preg_match($absolute_length, (string) $svg['width'], $width_match) && preg_match($absolute_length, (string) $svg['height'], $height_match)) {
+      $width = $width_match[1];
+      $height = $height_match[1];
+    }
+    else {
+      $view_box = preg_split('/[\s,]+/', trim((string) $svg['viewBox']));
+      $width = $view_box[2] ?? 0;
+      $height = $view_box[3] ?? 0;
+    }
+  }
+
+  $width = (int) round((float) $width);
+  $height = (int) round((float) $height);
+  return $width > 0 && $height > 0 ? ['width' => $width, 'height' => $height] : [];
 }
 
 /**
