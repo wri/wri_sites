@@ -20,6 +20,13 @@
   display: none;
 }
 
+// --logo-width is set inline in block--ts-wrin-branding.html.twig. An explicit
+// width reserves the logo's space before the image loads.
+.block-system-branding-block .site-logo img {
+  max-width: 100%;
+  width: var(--logo-width, 100%);
+}
+
 .white {
   .logo-white {
     display: block;

@@ -1,0 +1,36 @@
+.addtoany_list {
+  position: relative;
+}
+
+.addtoany_list a {
+  border: 1px solid #e8e8e7 !important;
+  border-radius: 3px;
+  display: inline-flex;
+  margin: 0 4px;
+  padding: 4px !important;
+}
+
+.a2a_button_copy_link {
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+/* Message shown above the copy link button. */
+.a2a-copy-toast {
+  bottom: 100%;
+  font-size: 12px;
+  left: 50%;
+  line-height: 1.2;
+  margin-bottom: 6px;
+  opacity: 1;
+  pointer-events: none;
+  position: absolute;
+  transform: translateX(-50%);
+  transition: opacity 0.25s ease;
+  white-space: nowrap;
+}
+
+.a2a-copy-toast.is-hiding {
+  opacity: 0;
+}

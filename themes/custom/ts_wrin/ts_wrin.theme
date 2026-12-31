@@ -6,6 +6,7 @@
  */
 
 use Drupal\Component\Utility\Html;
+use Drupal\Core\Cache\Cache;
 use Drupal\Core\Datetime\DrupalDateTime;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Render\Element;
@@ -24,6 +25,7 @@ function ts_wrin_preprocess(array &$variables) {
   if (NULL != theme_get_setting('white_logo.path')) {
     $logo_path = theme_get_setting('white_logo.path');
     $variables['footer_logo'] = \Drupal::service('file_url_generator')->generateString($logo_path);
+    $variables['footer_logo_dimensions'] = _ts_wrin_get_logo_dimensions('white_logo');
   }
   $variables['ts_wrin_path'] = \Drupal::service('extension.list.theme')->getPath('ts_wrin');
   $logo_link = theme_get_setting('logo_link');
@@ -33,6 +35,26 @@ function ts_wrin_preprocess(array &$variables) {
   else {
     $variables['logo_link'] = Url::fromRoute('<front>')->toString();
   }
+}
+
+/**
+ * Gets the saved dimensions of a logo.
+ *
+ * @param string $logo
+ *   The theme setting that holds the logo: 'logo' or 'white_logo'.
+ *
+ * @return array
+ *   An array with 'width' and 'height' keys, or an empty array if there are no
+ *   saved dimensions for the current logo file.
+ *
+ * @see _ts_wrin_save_logo_dimensions()
+ */
+function _ts_wrin_get_logo_dimensions(string $logo): array {
+  $saved = \Drupal::state()->get('ts_wrin.logo_dimensions', [])[$logo] ?? [];
+  if (!$saved || theme_get_setting("$logo.use_default") || $saved['path'] !== theme_get_setting("$logo.path")) {
+    return [];
+  }
+  return ['width' => $saved['width'], 'height' => $saved['height']];
 }
 
 /**
@@ -329,6 +351,10 @@ function ts_wrin_preprocess_block(array &$variables) {
   if (NULL != theme_get_setting('white_logo.path')) {
     $logo_path = theme_get_setting('white_logo.path');
     $variables['white_logo'] = \Drupal::service('file_url_generator')->generateString($logo_path);
+    $variables['white_logo_dimensions'] = _ts_wrin_get_logo_dimensions('white_logo');
+  }
+  if (!empty($variables['site_logo'])) {
+    $variables['site_logo_dimensions'] = _ts_wrin_get_logo_dimensions('logo');
   }
 
   if (
@@ -603,8 +629,36 @@ function ts_wrin_page_attachments_alter(array &$attachments) {
   // Use the dev library if we're developing locally.
   if (in_array('ts_wrin/main', $attachments['#attached']['library']) && file_exists(__DIR__ . '/dist_dev')) {
     $index = array_search('ts_wrin/main', $attachments['#attached']['library']);
-    $attachments['#attached']['library'][$index] = 'ts_wrin/dev';
+    $attachments['#attached']['library'][$index] = 'ts_wrin/main_dev';
   }
+
+  // The addtoany module adds its assets to every page. Remove them here, since
+  // ts_wrin/share_buttons loads them where share buttons are rendered.
+  $attachments['#attached']['library'] = array_values(array_diff($attachments['#attached']['library'] ?? [], ['addtoany/addtoany.front']));
+
+  // Keep the module's inline script only if it has custom JavaScript to run.
+  $addtoany_config = \Drupal::config('addtoany.settings');
+  $attachments['#cache']['tags'] = Cache::mergeTags($attachments['#cache']['tags'] ?? [], $addtoany_config->getCacheTags());
+  if (!trim((string) $addtoany_config->get('additional_js'))) {
+    $attachments['#attached']['html_head'] = array_values(array_filter(
+      $attachments['#attached']['html_head'] ?? [],
+      fn ($item) => ($item[1] ?? NULL) !== 'addtoany-js',
+    ));
+  }
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for addtoany-standard.html.twig.
+ */
+function ts_wrin_preprocess_addtoany_standard(array &$variables) {
+  $variables['#attached']['library'][] = 'ts_wrin/share_buttons';
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for addtoany-follow.html.twig.
+ */
+function ts_wrin_preprocess_addtoany_follow(array &$variables) {
+  $variables['#attached']['library'][] = 'ts_wrin/share_buttons';
 }
 
 /**

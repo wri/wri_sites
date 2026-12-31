@@ -85,7 +85,7 @@
             <div class="footer-padding">
               <div class="footer-logo margin-bottom-md">
                 <a href="{{ logo_link }}">
-                  <img class="logo-white" src="{{ footer_logo }}" alt="{{ 'Home'|t }}" />
+                  <img class="logo-white" src="{{ footer_logo }}"{% if footer_logo_dimensions %} width="{{ footer_logo_dimensions.width }}" height="{{ footer_logo_dimensions.height }}"{% endif %} alt="{{ 'Home'|t }}" />
                 </a>
               </div>
               {% if page.footer_left %}

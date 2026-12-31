@@ -451,3 +451,13 @@ function wri_node_update_10602() {
     ->clear('person_listing_url')
     ->save();
 }
+
+/**
+ * Clears the AddToAny inline CSS and JS, now in ts_wrin/share_buttons.
+ */
+function wri_node_update_10603() {
+  \Drupal::service('distro_helper.updates')->updateConfig('addtoany.settings', [
+    'additional_css',
+    'additional_js',
+  ], 'wri_node', 'post-install');
+}

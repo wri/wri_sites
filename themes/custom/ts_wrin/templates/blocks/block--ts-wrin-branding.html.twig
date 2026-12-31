@@ -16,8 +16,8 @@
 {% block content %}
   {% if site_logo %}
     <a href="{{ logo_link }}" rel="home" class="site-logo">
-      <img class="logo-white hidden" src="{{ white_logo }}" alt="{{ 'Home'|t }}" />
-      <img class="logo-color" src="{{ site_logo }}" alt="{{ 'Home'|t }}" />
+      <img class="logo-white hidden" src="{{ white_logo }}"{% if white_logo_dimensions %} width="{{ white_logo_dimensions.width }}" height="{{ white_logo_dimensions.height }}" style="--logo-width: {{ white_logo_dimensions.width }}px"{% endif %} alt="{{ 'Home'|t }}" />
+      <img class="logo-color" src="{{ site_logo }}"{% if site_logo_dimensions %} width="{{ site_logo_dimensions.width }}" height="{{ site_logo_dimensions.height }}" style="--logo-width: {{ site_logo_dimensions.width }}px"{% endif %} alt="{{ 'Home'|t }}" />
     </a>
   {% endif %}
   {% if site_name %}
