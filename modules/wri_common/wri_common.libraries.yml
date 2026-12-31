@@ -2,6 +2,6 @@ wri-gtm:
   header: true
   js:
     js/wri_gtm.js: {}
-  dependency:
+  dependencies:
     - core/drupalSettings
     - wri_seo/wri-seo
